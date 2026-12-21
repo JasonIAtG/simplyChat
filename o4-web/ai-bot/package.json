@@ -1,0 +1,8 @@
+{
+  "name": "o4-ai-bot",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node aiBot.js"
+  }
+}

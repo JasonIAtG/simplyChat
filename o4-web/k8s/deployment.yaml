@@ -1,0 +1,52 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: o4-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: o4-web
+  template:
+    metadata:
+      labels:
+        app: o4-web
+    spec:
+      containers:
+        - name: o4-web
+          image: YOUR_IMAGE_NAME
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "8080"
+            - name: O4_HOST
+              value: "o4-server"
+            - name: O4_PORT
+              value: "10000"
+
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

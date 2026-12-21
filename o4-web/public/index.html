@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimpleChat</title>
+    <link rel="icon" type="image/png" href="/favigon.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        #channelList {
+            padding: 12px 20px;
+            background: transparent;
+            border-bottom: none;
+        }
+
+        #channels {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .channel-button {
+            padding: 8px 14px;
+            background: #475569;
+        }
+
+        .channel-button.active {
+            background: #2563eb;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #172033;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat {
+            width: 100%;
+            max-width: 850px;
+            height: 90vh;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px #0002;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 18px 22px;
+            background: #1e293b;
+            color: white;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .channel-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .channel-controls input {
+            width: 140px;
+            padding: 8px;
+        }
+
+        .channel-controls button {
+            padding: 8px 12px;
+        }
+
+        #status {
+            display: block;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        #messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .message {
+            margin-bottom: 14px;
+            padding: 12px 15px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            max-width: 80%;
+            overflow-wrap: anywhere;
+        }
+
+        .message.mine {
+            background: #dbeafe;
+            margin-left: auto;
+        }
+
+        .sender {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .message-text {
+            white-space: pre-wrap;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #login {
+            padding: 25px;
+            text-align: center;
+        }
+
+        #login input {
+            width: 100%;
+            margin: 12px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat">
+
+    <header>
+        <h1>SimpleChat</h1>
+        <div id="channelList">
+                <strong>Available channels</strong>
+                <div id="channels"></div>
+        </div>
+
+        <div class="channel-controls">
+            <span id="channelTitle">Channel: #main</span>
+
+            <input
+                id="newChannel"
+                placeholder="Create a new channel"
+                maxlength="30"
+            >
+
+            <button id="switchChannel" type="button" disabled>
+                Switch channel
+            </button>
+        </div>
+
+        <span id="status">Not connected</span>
+    </header>
+
+    <div id="login">
+        <h2>Join the chat</h2>
+
+        <input
+            id="username"
+            placeholder="Choose a username"
+            maxlength="20"
+        >
+
+        <button id="join">Join</button>
+    </div>
+
+    <div id="messages" hidden></div>
+
+    <form id="messageForm" hidden>
+        <input
+            id="messageInput"
+            placeholder="Write a message..."
+            autocomplete="off"
+        >
+
+        <button type="submit">Send</button>
+    </form>
+
+</div>
+
+<script>
+    const login = document.getElementById("login");
+    const usernameInput = document.getElementById("username");
+    const joinButton = document.getElementById("join");
+
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const status = document.getElementById("status");
+
+    const channelsContainer = document.getElementById("channels");
+    const newChannelInput = document.getElementById("newChannel");
+    const switchChannelButton = document.getElementById("switchChannel");
+    const channelTitle = document.getElementById("channelTitle");
+
+    let socket;
+    let username;
+    let currentChannel = "main";
+
+    function addMessage(sender, text) {
+        const box = document.createElement("div");
+
+        box.className =
+            "message" + (sender === username ? " mine" : "");
+
+        const name = document.createElement("div");
+        name.className = "sender";
+        name.textContent = sender;
+
+        const content = document.createElement("div");
+        content.className = "message-text";
+        content.textContent = text;
+
+        box.appendChild(name);
+        box.appendChild(content);
+
+        messages.appendChild(box);
+        messages.scrollTop = messages.scrollHeight;
+    }
+    function renderChannels(channels) {
+        channelsContainer.innerHTML = "";
+
+        channels.forEach(channelInfo => {
+            const channel = channelInfo.replace(/\s+\(\d+\)$/, "");
+
+            const button = document.createElement("button");
+            button.textContent = channelInfo;
+            button.className = "channel-button";
+
+            if (channel === currentChannel) {
+                button.classList.add("active");
+            }
+
+            button.addEventListener("click", () => {
+                newChannelInput.value = channel;
+                switchChannelButton.click();
+            });
+
+            channelsContainer.appendChild(button);
+        });
+    }
+    // Join the initial channel.
+    joinButton.addEventListener("click", () => {
+        username = usernameInput.value.trim();
+
+        if (!/^[a-zA-Z0-9_-]{1,20}$/.test(username)) {
+            alert("Use 1-20 letters, numbers, _ or -.");
+            return;
+        }
+
+        const protocol =
+            location.protocol === "https:" ? "wss:" : "ws:";
+
+        socket = new WebSocket(`${protocol}//${location.host}`);
+
+        joinButton.disabled = true;
+        status.textContent = "Connecting...";
+
+        socket.addEventListener("open", () => {
+            socket.send(JSON.stringify({
+                type: "init",
+                nick: username,
+                channel: currentChannel
+            }));
+        });
+
+        socket.addEventListener("message", (event) => {
+            let data;
+
+            try {
+                data = JSON.parse(event.data);
+            } catch {
+                return;
+            }
+
+            // Receive available channels from the backend.
+            if (data.type === "channels") {
+                renderChannels(data.channels || []);
+                return;
+            }
+
+            // Successful channel change.
+            if (data.type === "channelChanged") {
+                currentChannel = data.channel;
+
+                // Update the active button without changing channel names.
+                channelsContainer.querySelectorAll("button").forEach(button => {
+                    const channel = button.textContent.replace(/\s+\(\d+\)$/, "");
+                    button.classList.toggle("active", channel === currentChannel);
+                });
+
+                channelTitle.textContent = "Channel: #" + currentChannel;
+
+                newChannelInput.value = "";
+                messages.innerHTML = "";
+
+                status.textContent = "Connected";
+                switchChannelButton.disabled = false;
+                return;
+            }
+
+            // Server error.
+            if (data.type === -1) {
+                status.textContent = data.message || "Server error";
+                return;
+            }
+
+            // Server status.
+            if (data.type === 0) {
+                status.textContent = "Connected";
+            }
+
+            // Incoming chat message.
+            if (data.type === 1) {
+                addMessage(
+                    data.user || "Unknown",
+                    data.message || ""
+                );
+            }
+        });
+
+        socket.addEventListener("close", () => {
+            status.textContent = "Disconnected";
+            joinButton.disabled = false;
+            switchChannelButton.disabled = true;
+        });
+
+        socket.addEventListener("error", () => {
+            status.textContent = "Connection error";
+            joinButton.disabled = false;
+        });
+
+        login.hidden = true;
+        messages.hidden = false;
+        form.hidden = false;
+    });
+
+    // Switch channel without leaving the browser chat.
+    switchChannelButton.addEventListener("click", () => {
+        const channel = newChannelInput.value.trim();
+
+        if (!/^[a-zA-Z0-9_-]{1,30}$/.test(channel)) {
+            alert("Invalid channel name.");
+            return;
+        }
+
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            alert("Not connected to the server.");
+            return;
+        }
+
+        if (channel === currentChannel) {
+            return;
+        }
+
+        switchChannelButton.disabled = true;
+        status.textContent = "Switching channel...";
+
+        socket.send(JSON.stringify({
+            type: "switch",
+            channel: channel
+        }));
+    });
+
+    // Send a chat message.
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const text = messageInput.value.trim();
+
+        if (
+            !text ||
+            !socket ||
+            socket.readyState !== WebSocket.OPEN
+        ) {
+            return;
+        }
+
+        socket.send(JSON.stringify({
+            type: 1,
+            id: crypto.randomUUID(),
+            message: text,
+            user: username,
+            sent: Date.now()
+        }));
+
+        // The O4 server does not echo the sender's own messages.
+        addMessage(username, text);
+
+        messageInput.value = "";
+        messageInput.focus();
+    });
+
+</script>
+
+</body>
+</html>

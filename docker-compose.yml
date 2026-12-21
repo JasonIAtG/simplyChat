@@ -1,0 +1,7 @@
+services:
+  o4-server:
+    image: image-registry.apps.2.rahti.csc.fi/sdx-assignment-juhanaku/o4-server:latest
+    container_name: o4-server
+    ports:
+      - "10000:10000"
+    restart: unless-stopped
