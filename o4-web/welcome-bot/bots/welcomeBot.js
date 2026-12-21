@@ -61,8 +61,9 @@ function startWelcomeBot() {
                     socket.write(JSON.stringify({
                         type: 1,
                         id: crypto.randomUUID(),
-                        message: `Welcome to SimpleChat, ${user}! 👋`,
+                        message: `Welcome to the main channel of ChitChat ${user}`,
                         user: BOT_NAME,
+                        directMessageTo: user,
                         sent: Date.now()
                     }) + "\n");
 

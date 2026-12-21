@@ -108,6 +108,24 @@ https://github.com/anttijuu/O4-server
 
 The `o4-web` component's `server.js` communicates with the backend using TCP.
 
+The WebSocket-to-TCP bridge is a protocol-transparent relay. It forwards all supported
+O4 client protocol messages (`1`, `2`, `3`, `4`, and `5`) without interpreting or rewriting
+the JSON. Responses from the TCP server are forwarded to the WebSocket unchanged.
+
+Supported O4 response types include:
+
+- `-1` Error messages
+- `0` Status messages
+- `1` Chat and private chat messages
+- `2` Join channel messages
+- `3` Change topic messages
+- `4` List channels messages
+- `5` List users messages
+
+The bridge uses additional WebSocket-specific messages with the browser interface, because these
+messages are needed to initialize the connection and manage browser-side state. They include
+`init`, `switch`, `channelChanged` and `channels`.
+
 The backend validates usernames during channel joins and chat nickname changes:
 
 - A username can contain at most 20 characters.
@@ -257,7 +275,25 @@ https://o4-web-sdx-assignment-juhanaku.2.rahtiapp.fi
 **Backend communication:** TCP  
 **Web access:** HTTPS in production
 
-# Original info about web server
+---
+---
+---
+---
+---
+
+
+# Original info about the TCP web server 
+
+## Changes made to original server 
+
+I added 
+-  **username length < 20 char** 
+- **channel name length < 15 char**
+- **in-memory storage for public chat messages for 20 min**
+- **new message type 5 List user messages**
+
+
+
 # O4-server
 
 This is a simple Java chat server implemented for Programming 4 course. The course teaches client side GUI programming.

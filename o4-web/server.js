@@ -81,6 +81,7 @@ wss.on("connection", (ws) => {
                     );
 
                     if (ws.readyState === WebSocket.OPEN) {
+                        ws.send(line);
                         ws.send(JSON.stringify({
                             type: "channels",
                             channels: response.channels || []
@@ -127,8 +128,8 @@ wss.on("connection", (ws) => {
             username = String(message.nick || "").trim();
             const channel = String(message.channel || "main").trim();
 
-            if (!/^[a-zA-Z0-9_-]{1,20}$/.test(username) ||
-                !/^[a-zA-Z0-9_-]{1,30}$/.test(channel)) {
+            if (username.length < 1 || username.length > 20 ||
+                channel.length < 1 || channel.length > 15) {
                 ws.send(JSON.stringify({
                     type: -1,
                     message: "Invalid username or channel."
@@ -147,7 +148,7 @@ wss.on("connection", (ws) => {
         if (message.type === "switch") {
             const channel = String(message.channel || "").trim();
 
-            if (!/^[a-zA-Z0-9_-]{1,30}$/.test(channel)) {
+            if (channel.length < 1 || channel.length > 15) {
                 ws.send(JSON.stringify({
                     type: -1,
                     message: "Invalid channel name."
@@ -159,8 +160,14 @@ wss.on("connection", (ws) => {
             return;
         }
 
-        // Forward chat messages to the O4 server.
-        if (message.type === 1 && tcp && tcp.writable) {
+        // Forward every supported O4 client protocol message to the TCP server.
+        // -1 and 0 are server-only response types.
+        const supportedProtocolTypes = new Set([1, 2, 3, 4, 5]);
+        if (
+            supportedProtocolTypes.has(message.type) &&
+            tcp &&
+            tcp.writable
+        ) {
             tcp.write(JSON.stringify(message) + "\n");
         }
     });
