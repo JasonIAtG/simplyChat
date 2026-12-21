@@ -4,17 +4,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SimpleChat</title>
+    <title>ChitChat</title>
     <link rel="icon" type="image/png" href="/favigon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
+        /* Sizes are based on the original design dimensions and converted to percentages. */
+        /*------------------------------------------------*/
+        /*dark color theme colors */
+        :root {
+            /* Layout dimensions */
+            --page-left-gap: 2.08vw;
+            --page-right-gap: 2.08vw;
+            --page-bottom-gap: 2.92vh;
+            --page-top-gap: 5.86vh;
+            --element-gap: 2.08vw;
+            --title-height: 2.92vh;
+            --title-gap: 1vh;
+
+            --logo-width: 27.08vw;
+            --logo-height: 32.2vh;
+
+            --channels-width: 22.91vw;
+            --channels-height: 61.5vh;
+            --channels-title-width: 14.58vw;
+
+            --chat-width: 70.83vw;
+            --chat-height: 90.82vh;
+            --chat-input-width: 66.66vw;
+            --chat-input-height: 11.71vh;
+            --action-button-width: 8.33vw;
+            --action-button-height: 4.39vh;
+
+            --background: #010122;
+            --surface: #171735;
+            --text: #ffffff;
+            --border: #343454;
+            --input-background: #ffffff;
+            --input-text: #172033;
+            --channel-button-background: #475569;
+            --channel-button-active: #2563eb;
+            --header-background: #1e293b;
+            --header-text: #ffffff;
+            --status-text: #cbd5e1;
+            --message-background: #f1f5f9;
+            --message-mine-background: #dbeafe;
+            --form-border: #e2e8f0;
+            --button-background: #2563eb;
+            --button-hover-background: #1d4ed8;
+            --button-text: #ffffff;
+            --shadow: #00000033;
+            --transparent: transparent;
+        }
+
+        /* Light color theme colors */
+        body.light-theme {
+            --background: #f1f5f9;
+            --surface: #ffffff;
+            --text: #172033;
+            --border: #cbd5e1;
+            --input-background: #ffffff;
+            --input-text: #172033;
+            --channel-button-background: #e8d77b;
+            --channel-button-active: #2563eb;
+            --header-background: #1e293b;
+            --header-text: #ffffff;
+            --status-text: #475569;
+            --message-background: #f1f5f9;
+            --message-mine-background: #dbeafe;
+            --form-border: #e2e8f0;
+            --button-background: #2563eb;
+            --button-hover-background: #1d4ed8;
+            --button-text: #ffffff;
+            --shadow: #00000033;
+            --transparent: transparent;
         }
         
         #channelList {
             padding: 12px 20px;
-            background: transparent;
+            background: var(--transparent);
             border-bottom: none;
         }
 
@@ -27,45 +97,52 @@
 
         .channel-button {
             padding: 8px 14px;
-            background: #475569;
+            background: var(--channel-button-background);
         }
 
         .channel-button.active {
-            background: #2563eb;
+            background: var(--channel-button-active);
         }
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #172033;
+            background-color: var(--background);
+            font-family: 'Inter', sans-serif;
+            font-size: 25px;
+            color: var(--text);
             height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            overflow: hidden;
         }
 
         .chat {
-            width: 100%;
-            max-width: 850px;
-            height: 90vh;
-            background: white;
-            border-radius: 14px;
-            box-shadow: 0 8px 30px #0002;
+            position: fixed;
+            top: var(--page-top-gap);
+            right: var(--page-right-gap);
+            width: var(--chat-width);
+            height: var(--chat-height);
+            background: var(--surface);
+            border-radius: 0 5px 5px 5px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
         }
 
-        header {
-            padding: 18px 22px;
-            background: #1e293b;
-            color: white;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 22px;
+        /* Current channel title box */
+        .channel-title-box {
+            position: fixed;
+            bottom: calc(var(--chat-height) + var(--page-bottom-gap));
+            left: calc(100vw - var(--page-right-gap) - var(--chat-width));
+            width: fit-content;
+            min-width: var(--channels-title-width);
+            height: var(--title-height);
+            background: var(--surface);
+            border-radius: 5px 5px 0 0;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: clamp(12px, 1.6vh, 16px);
+            font-weight: 600;
+            white-space: nowrap;
         }
 
         .channel-controls {
@@ -89,7 +166,7 @@
             display: block;
             margin-top: 8px;
             font-size: 13px;
-            color: #cbd5e1;
+            color: var(--status-text);
         }
 
         #messages {
@@ -101,14 +178,14 @@
         .message {
             margin-bottom: 14px;
             padding: 12px 15px;
-            background: #f1f5f9;
-            border-radius: 10px;
+            background: var(--message-background);
+            border-radius: 5px;
             max-width: 80%;
             overflow-wrap: anywhere;
         }
 
         .message.mine {
-            background: #dbeafe;
+            background: var(--message-mine-background);
             margin-left: auto;
         }
 
@@ -125,30 +202,58 @@
         form {
             display: flex;
             gap: 10px;
-            padding: 15px;
-            border-top: 1px solid #e2e8f0;
+            width: var(--chat-input-width);
+            height: var(--chat-input-height);
+            min-height: 72px;
+            margin: 0 auto 1.46vh;
+            padding: 0;
+            border: 0;
+            align-items: stretch;
+        }
+
+        #messageInput {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            border-radius: 5px;
+            background: var(--input-background);
+            color: var(--input-text);
+            font-size: clamp(16px, 2vh, 20px);
+            padding: 18px 20px;
+        }
+
+        #messageForm button {
+            width: 0;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            opacity: 0;
+            pointer-events: none;
         }
 
         input {
             flex: 1;
             min-width: 0;
             padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
             font-size: 15px;
+            background: var(--input-background);
+            color: var(--input-text);
         }
 
         button {
             padding: 12px 20px;
-            background: #2563eb;
-            color: white;
+            background: var(--button-background);
+            color: var(--button-text);
             border: 0;
-            border-radius: 8px;
+            border-radius: 5px;
             cursor: pointer;
+            font-weight: 500;
         }
 
         button:hover {
-            background: #1d4ed8;
+            background: var(--button-hover-background);
         }
 
         button:disabled {
@@ -156,64 +261,338 @@
             cursor: not-allowed;
         }
 
-        #login {
+        /* Login screen */
+        /*------------------------------------------------*/
+
+        .login-screen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            min-height: 100vh;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+
             padding: 25px;
-            text-align: center;
+            font-family: 'Inter', sans-serif;
+            font-size: 25px;
+            background-color: var(--background);
+            z-index: 100;
         }
 
-        #login input {
+       .app-logo {
+            position: absolute;
+            top: 0vh;
+            left: 50%;
+            transform: translateX(-50%);
+           width: clamp(180px, var(--logo-width), 390px);
+            height: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-logo img {
             width: 100%;
-            margin: 12px 0;
+            height: auto;
+        }
+
+        .login-screen input {
+            flex: none;
+            width: 100%;
+            height: var(--page-top-gap);
+
+            box-sizing: border-box;
+            padding: 0 15px;
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(16px, 2.15vh, 22px);
+            font-weight: 500;
+            border-radius: 5px;
+        }
+
+        .login-screen input::placeholder {
+            opacity: 0.5;
+        }
+
+        .username-field {
+            position: relative;
+            width: var(--logo-width);
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .username-field input {
+            display: block;
+        }
+
+        .username-counter {
+            position: absolute;
+            right: 0;
+            bottom: -15px;
+            color: var(--text);
+            font-size: 10px;
+            line-height: 10px;
+            opacity: 0.5;
+        }
+
+        .login-screen button {
+            flex: none;
+            width: var(--action-button-width);
+            height: var(--action-button-height);
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(14px, 2.15vh, 20px);
+            font-weight: 500;
+            padding: 0;
+            opacity: 0.5;
+            transition: opacity 0.2s ease;
+        }
+
+        .login-screen button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .login-screen button:not(:disabled) {
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--logo-width);
+            height: var(--logo-height);
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            z-index: 10;
+        }
+
+        .brand-logo img {
+            width: var(--logo-width);
+            height: var(--logo-height);
+            object-fit: contain;
+        }
+        /*Login screen end*/
+        /*------------------------------------------------*/
+
+        /* Channel sidebar */
+        /*------------------------------------------------*/
+
+        .channel-sidebar {
+            position: fixed;
+            left: var(--page-left-gap);
+            bottom: var(--page-bottom-gap);
+            width: var(--channels-width);
+            height: var(--channels-height);
+            background: var(--surface);
+            border-radius: 0 5px 5px 5px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Channel sidebar title */
+        .channels-title {
+            position: fixed;
+            left: var(--page-left-gap);
+            bottom: calc(var(--page-bottom-gap) + var(--channels-height));
+            width: var(--channels-title-width);
+            height: var(--title-height);
+            background: var(--surface);
+            border-radius: 5px 5px 0 0;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: clamp(12px, 1.6vh, 16px);
+            font-weight: 600;
+        }
+
+        #channelList {
+            flex: 1;
+            min-height: 0;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .channel-controls {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            pointer-events: none;
+        }
+
+        /* Channel controls input */
+        .channel-controls input {
+            position: absolute;
+            left: var(--page-left-gap);
+            right: var(--page-left-gap);
+            bottom: calc(
+                var(--page-bottom-gap)
+                + var(--action-button-height)
+                + var(--title-gap)
+            );
+            width: auto;
+            height: var(--title-height);
+            margin: 0;
+            flex: none;
+            opacity: 0.5;
+            pointer-events: auto;
+        }
+
+        /* Channel controls button */
+        .channel-controls button {
+            position: absolute;
+            left: 50%;
+            bottom: var(--page-bottom-gap);
+            transform: translateX(-50%);
+            width: var(--action-button-width);
+            height: var(--action-button-height);
+            margin: 0;
+            flex: none;
+            opacity: 0.5;
+            pointer-events: auto;
+        }
+
+        /* Theme change button */
+        /*------------------------------------------------*/
+        .theme-control {
+            position: fixed;
+            top: 1.56vh;
+            right: 1.11vw;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-label {
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(8px, 2.15vh, 12px);
+            font-weight: 500;
+        }
+
+        .theme-toggle {
+            width: 25px;
+            height: 13px;
+            padding: 2px;
+            overflow: hidden;
+
+            border: none;
+            border-radius: 25px;
+            background: var(--channel-button-background);
+
+            cursor: pointer;
+            transition: background-color 0.8s ease;
+
+            font-size: 0;
+        }
+
+        /* Liukuva ympyrä */
+        .theme-toggle::before {
+            content: "";
+            display: flex;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--header-text);
+            transform: translateX(0);
+            transition: transform 0.8s ease;
+        }
+
+        body.light-theme .theme-toggle {
+            background: var(--button-background);
+        }
+
+        body.light-theme .theme-toggle::before {
+            transform: translateX(11px);
+        }
+        [hidden] {
+            display: none !important;
         }
     </style>
 </head>
 
 <body>
 
-<div class="chat">
+<!-- Theme control -->
+<div class="theme-control">
+    <span class="theme-label">Color theme</span>
+    <button
+        id="themeToggle"
+        class="theme-toggle"
+        type="button"
+        aria-label="Switch to light theme"
+    >
+    </button>
+</div>
 
-    <header>
-        <h1>SimpleChat</h1>
-        <div id="channelList">
-                <strong>Available channels</strong>
-                <div id="channels"></div>
+<!-- Username login screen -->
+<div id="login" class="login-screen">
+
+        <div class="app-logo">
+            <img src="images/ChitChat.svg" alt="ChitChat logo">
         </div>
 
-        <div class="channel-controls">
-            <span id="channelTitle">Channel: #main</span>
-
+        <div class="username-field">
             <input
-                id="newChannel"
-                placeholder="Create a new channel"
-                maxlength="30"
+                id="username"
+                placeholder="Choose a username"
+                maxlength="20"
             >
-
-            <button id="switchChannel" type="button" disabled>
-                Switch channel
-            </button>
+            <span id="usernameCounter" class="username-counter">0/20</span>
         </div>
 
-        <span id="status">Not connected</span>
-    </header>
+        <button id="join" disabled>JOIN</button>
 
-    <div id="login">
-        <h2>Join the chat</h2>
+    </div>
 
+<!-- Main brand logo -->
+<div class="brand-logo">
+    <img src="images/ChitChat.svg" alt="ChitChat logo">
+</div>
+
+<!-- Channel sidebar -->
+<div class="channels-title">Channels</div>
+<aside id="channelSidebar" class="channel-sidebar">
+    <div id="channelList">
+        <div id="channels"></div>
+    </div>
+
+    <div class="channel-controls">
         <input
-            id="username"
-            placeholder="Choose a username"
-            maxlength="20"
+            id="newChannel"
+            placeholder="Create a new channel"
+            maxlength="15"
         >
 
-        <button id="join">Join</button>
+        <button id="switchChannel" type="button" disabled>
+            JOIN
+        </button>
     </div>
+</aside>
+
+<!-- Main chat view -->
+<div class="channel-title-box">
+    <span id="channelTitle">main</span>
+</div>
+<div class="chat">
+
+    <span id="status" hidden></span>
 
     <div id="messages" hidden></div>
 
     <form id="messageForm" hidden>
         <input
             id="messageInput"
-            placeholder="Write a message..."
+            placeholder="Write something"
             autocomplete="off"
         >
 
@@ -222,10 +601,13 @@
 
 </div>
 
+
 <script>
+    /* DOM element references */
     const login = document.getElementById("login");
     const usernameInput = document.getElementById("username");
     const joinButton = document.getElementById("join");
+    const usernameCounter = document.getElementById("usernameCounter");
 
     const messages = document.getElementById("messages");
     const form = document.getElementById("messageForm");
@@ -236,11 +618,51 @@
     const newChannelInput = document.getElementById("newChannel");
     const switchChannelButton = document.getElementById("switchChannel");
     const channelTitle = document.getElementById("channelTitle");
+    const themeToggle = document.getElementById("themeToggle");
 
     let socket;
     let username;
     let currentChannel = "main";
 
+    /* Development mode: show chat view without login */
+    login.hidden = true;
+    messages.hidden = false;
+    form.hidden = false;
+
+    /* Applying the selected color theme */
+    function applyTheme(theme) {
+        const isLight = theme === "light";
+        document.body.classList.toggle("light-theme", isLight);
+        themeToggle.setAttribute(
+            "aria-label",
+            isLight ? "Switch to dark theme" : "Switch to light theme"
+        );
+        localStorage.setItem("chitchat-theme", theme);
+    }
+
+    const savedTheme = localStorage.getItem("chitchat-theme");
+    applyTheme(savedTheme === "light" ? "light" : "dark");
+
+    themeToggle.addEventListener("click", () => {
+        const nextTheme =
+            document.body.classList.contains("light-theme") ? "dark" : "light";
+        applyTheme(nextTheme);
+    });
+
+    /* Enable join button only for valid username length */
+    function updateJoinButton() {
+        const value = usernameInput.value.trim();
+        usernameCounter.textContent =
+            `${usernameInput.value.length}/20`;
+        joinButton.disabled =
+            value.length < 1 ||
+            value.length > 20;
+    }
+
+    usernameInput.addEventListener("input", updateJoinButton);
+    updateJoinButton();
+
+    /* Add message to the chat view */
     function addMessage(sender, text) {
         const box = document.createElement("div");
 
@@ -261,6 +683,7 @@
         messages.appendChild(box);
         messages.scrollTop = messages.scrollHeight;
     }
+    /* Render available channel buttons */
     function renderChannels(channels) {
         channelsContainer.innerHTML = "";
 
@@ -283,12 +706,12 @@
             channelsContainer.appendChild(button);
         });
     }
-    // Join the initial channel.
+    /* Join button: validate username and connect to the WebSocket */
     joinButton.addEventListener("click", () => {
         username = usernameInput.value.trim();
 
-        if (!/^[a-zA-Z0-9_-]{1,20}$/.test(username)) {
-            alert("Use 1-20 letters, numbers, _ or -.");
+        if (username.length < 1 || username.length > 20) {
+            alert("Username must contain 1-20 characters.");
             return;
         }
 
@@ -333,7 +756,7 @@
                     button.classList.toggle("active", channel === currentChannel);
                 });
 
-                channelTitle.textContent = "Channel: #" + currentChannel;
+                channelTitle.textContent = currentChannel;
 
                 newChannelInput.value = "";
                 messages.innerHTML = "";
@@ -365,13 +788,13 @@
 
         socket.addEventListener("close", () => {
             status.textContent = "Disconnected";
-            joinButton.disabled = false;
+            updateJoinButton();
             switchChannelButton.disabled = true;
         });
 
         socket.addEventListener("error", () => {
             status.textContent = "Connection error";
-            joinButton.disabled = false;
+            updateJoinButton();
         });
 
         login.hidden = true;
@@ -379,12 +802,12 @@
         form.hidden = false;
     });
 
-    // Switch channel without leaving the browser chat.
+    /* Switch channel button */
     switchChannelButton.addEventListener("click", () => {
         const channel = newChannelInput.value.trim();
 
-        if (!/^[a-zA-Z0-9_-]{1,30}$/.test(channel)) {
-            alert("Invalid channel name.");
+        if (channel.length < 1 || channel.length > 15) {
+            alert("Channel name must contain 1-15 characters.");
             return;
         }
 
@@ -406,7 +829,7 @@
         }));
     });
 
-    // Send a chat message.
+    /* Message form: send chat message */
     form.addEventListener("submit", (event) => {
         event.preventDefault();
 
