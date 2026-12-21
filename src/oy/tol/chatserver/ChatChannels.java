@@ -3,6 +3,7 @@ package oy.tol.chatserver;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import oy.tol.chat.ChatMessage;
@@ -11,6 +12,7 @@ public class ChatChannels {
 
 	private 	Map<String, Channel> channels;
 	private List<ChatServerSession> clientsInVoidChannel;
+	private final Map<String, ChatServerSession> activeUsers;
 
 	private static ChatChannels instance = null;
 	
@@ -24,6 +26,7 @@ public class ChatChannels {
 	private ChatChannels() {
 		channels = new HashMap<>();
 		clientsInVoidChannel = new ArrayList<>();
+		activeUsers = new HashMap<>();
 		Channel main = new Channel("main", true);
 		main.setTopic("Everything under the sun and moon");
 		channels.put(main.getName(), main);
@@ -61,6 +64,8 @@ public class ChatChannels {
 
 
 	public synchronized void remove(ChatServerSession session) {
+		removeActiveUser(session);
+		clientsInVoidChannel.remove(session);
 		Channel channel = session.getChannel();
 		if (null != channel) {
 			channel.remove(session);
@@ -72,7 +77,22 @@ public class ChatChannels {
 		}
 	}
 
+	private void leaveChannel(ChatServerSession session) {
+		clientsInVoidChannel.remove(session);
+		Channel channel = session.getChannel();
+		if (channel != null) {
+			channel.remove(session);
+			session.setChannel(null);
+			if (!channel.hasSessions() && !channel.isPermanent()) {
+				channels.remove(channel.getName());
+				System.out.println("Last user left from channel so it was closed");
+			}
+		}
+	}
+
 	public synchronized void removeAndClose(ChatServerSession session) {
+		removeActiveUser(session);
+		clientsInVoidChannel.remove(session);
 		Channel channel = session.getChannel();
 		if (null != channel) {
 			channel.remove(session);
@@ -91,7 +111,7 @@ public class ChatChannels {
 			if (session.getChannel().getName().equals(toChannel)) {
 				return;
 			}
-			remove(session);
+			leaveChannel(session);
 		} else {
 			// Session is not yet on any channel, check out if it is in void channel
 			// and move it to the specified channel
@@ -104,6 +124,46 @@ public class ChatChannels {
 		}
 		addNewSessionToChannel(session, toChannel);
 		System.out.println(this);
+	}
+
+	public synchronized boolean trySetUserName(ChatServerSession session, String userName) {
+		if (userName == null || userName.isEmpty() || userName.length() > 20) {
+			session.write(new oy.tol.chat.ErrorMessage(
+				"Username must contain 1-20 characters"));
+			return false;
+		}
+
+		String normalizedUserName = userName.toLowerCase(Locale.ROOT);
+		ChatServerSession existingSession = activeUsers.get(normalizedUserName);
+		if (existingSession != null && existingSession != session) {
+			session.write(new oy.tol.chat.ErrorMessage(
+				"Username is already in use"));
+			return false;
+		}
+
+		String oldUserName = session.userName();
+		if (!oldUserName.isEmpty()) {
+			activeUsers.remove(oldUserName.toLowerCase(Locale.ROOT));
+		}
+		session.setUserName(userName);
+		activeUsers.put(normalizedUserName, session);
+		return true;
+	}
+
+	private void removeActiveUser(ChatServerSession session) {
+		String userName = session.userName();
+		if (!userName.isEmpty()) {
+			activeUsers.remove(userName.toLowerCase(Locale.ROOT));
+		}
+	}
+
+	public synchronized List<String> listActiveUsers() {
+		List<String> users = new ArrayList<>();
+		for (ChatServerSession session : activeUsers.values()) {
+			users.add(session.userName());
+		}
+		users.sort(String.CASE_INSENSITIVE_ORDER);
+		return users;
 	}
 
 	public synchronized void changeTopic(ChatServerSession session, String topic) {
@@ -136,6 +196,8 @@ public class ChatChannels {
 		channels.forEach( (name, channel) -> {
 			channel.closeAllSessions(message);
 		});
+		clientsInVoidChannel.clear();
+		activeUsers.clear();
 	}
 
 	@Override 

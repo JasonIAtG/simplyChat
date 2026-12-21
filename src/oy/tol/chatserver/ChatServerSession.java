@@ -18,6 +18,7 @@ import oy.tol.chat.ChatMessage;
 import oy.tol.chat.ErrorMessage;
 import oy.tol.chat.JoinMessage;
 import oy.tol.chat.ListChannelsMessage;
+import oy.tol.chat.ListUsersMessage;
 import oy.tol.chat.Message;
 import oy.tol.chat.MessageFactory;
 import oy.tol.chat.StatusMessage;
@@ -91,13 +92,15 @@ public class ChatServerSession implements Runnable {
 		return "";
 	}
 
+	void setUserName(String nick) {
+		this.nick = nick;
+	}
+
 	public void close() {
 		try {
 			System.out.println("Closing a server side session with client");
 			running = false;
-			if (atChannel != null) {
-				ChatChannels.getInstance().remove(this);
-			}
+			ChatChannels.getInstance().remove(this);
 			state = State.UNCONNECTED;
 			nick = null;
 			if (null != socket) socket.close();
@@ -171,6 +174,10 @@ public class ChatServerSession implements Runnable {
 					handleListChannelsMessage((ListChannelsMessage)msg);
 					break;
 
+				case Message.LIST_USERS:
+					handleListUsersMessage((ListUsersMessage)msg);
+					break;
+
 				case Message.CHANGE_TOPIC:
 					handleChangeChannelTopicMessage((ChangeTopicMessage) msg);
 					break;
@@ -196,6 +203,14 @@ public class ChatServerSession implements Runnable {
 		write(listMessage);
 	}
 
+	private void handleListUsersMessage(ListUsersMessage msg) {
+		ListUsersMessage listMessage = new ListUsersMessage();
+		for (String userName : ChatChannels.getInstance().listActiveUsers()) {
+			listMessage.addUser(userName);
+		}
+		write(listMessage);
+	}
+
 	private void handleChangeChannelTopicMessage(ChangeTopicMessage msg) {
 		if (atChannel == null) {
 			ErrorMessage errorMsg = new ErrorMessage("Must not send topic change messages before joining a channel");
@@ -209,7 +224,14 @@ public class ChatServerSession implements Runnable {
 
 	private void handleJoinChannelMessage(JoinMessage msg) {
 		String channel = msg.getChannel();
-		nick = msg.getNick();
+		String requestedNick = msg.getNick();
+		if (channel == null || channel.isEmpty() || channel.length() > 15) {
+			write(new ErrorMessage("Channel name must contain 1-15 characters"));
+			return;
+		}
+		if (!ChatChannels.getInstance().trySetUserName(this, requestedNick)) {
+			return;
+		}
 		System.out.println("Received channel change msg to " + channel);
 		ChatChannels.getInstance().move(this, channel);
 	}
@@ -217,7 +239,9 @@ public class ChatServerSession implements Runnable {
 	private void handleChatMessage(ChatMessage msg) {
 		if (null != atChannel) {
 			if (nick == null || !nick.equals(msg.getNick())) {
-				nick = msg.getNick();
+				if (!ChatChannels.getInstance().trySetUserName(this, msg.getNick())) {
+					return;
+				}
 			}
 			if (msg.isDirectMessage()) {
 				ChatChannels.getInstance().relayPrivateMessage(this, msg);

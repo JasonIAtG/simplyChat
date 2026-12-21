@@ -49,6 +49,16 @@ public class Channel {
 		return sessions.stream().map(ChatServerSession::userName).toList();
 	}
 
+	public synchronized boolean hasUserName(String userName, ChatServerSession excludedSession) {
+		for (ChatServerSession session : sessions) {
+			if (session != excludedSession
+					&& session.userName().equalsIgnoreCase(userName)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public boolean isPermanent() {
 		return isPermanent;
 	}

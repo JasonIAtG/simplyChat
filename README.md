@@ -1,4 +1,4 @@
-# SimpleChat – System Overview
+# ChitChat – System Overview
 
 Project description (Sytem Overview) can be found below. The source code files I have created for this project are located inside the `O4-web` directory, including AI-Bot, Welcome-Bot and o4-web files. Below is the overview of the whle project. 
 
@@ -10,18 +10,18 @@ The current placeholder version can be accessed here: [https://o4-web-sdx-assign
 
 ## 1. Overview
 
-**SimpleChat** is a web-based application deployed on **CSC Rahti**, which is a container platform based on **Red Hat OpenShift**.
+**ChitChat** is a web-based application deployed on **CSC Rahti**, which is a container platform based on **Red Hat OpenShift**.
 
 The application consists of four main workloads:
 
-- `o4-web` – Web application, presenting the simpleChat interface to users.
+- `o4-web` – Web application, presenting the ChitChat interface to users.
 - `o4-server` – Backend Java server, based on existing code from [O4-server](https://github.com/anttijuu/O4-server).
 - `o4-ai-bot` – AI bot that communicates with the backend and an external Groq API.
 - `o4-welcome-bot` – Welcome bot component.
 
 The application components run as workloads inside an OpenShift project. Internal communication between services uses the OpenShift cluster network.
 
-The name **SimpleChat** is the user-facing application name. The internal deployment and service names retain their existing `o4-` prefixes.
+The name **ChitChat** is the user-facing application name. The internal deployment and service names retain their existing `o4-` prefixes.
 
 ## 2. Deployment Environment
 
@@ -38,7 +38,7 @@ The application workloads are deployed as OpenShift Deployments.
 
 | Deployment | Purpose |
 |---|---|
-| `o4-web` | simpleChat web application |
+| `o4-web` | ChitChat web application |
 | `o4-server` | Backend Java server |
 | `o4-ai-bot` | AI bot, that permanently stays on AIBot channel |
 | `o4-welcome-bot` | Welcome bot, which welcomes every user when they join main channel |
@@ -85,11 +85,11 @@ o4-server:10000
 
 The `o4-web` component contains `server.js`, which acts as the web application's server-side entry point.
 
-It provides the simpleChat interface that users access through their web browsers.
+It provides the ChitChat interface that users access through their web browsers.
 
 Its responsibilities include:
 
-- Serving the simpleChat web application.
+- Serving the ChitChat web application.
 - Handling HTTP requests from the user's browser.
 - Communicating with the backend server.
 - Connecting the web interface to backend functionality.
@@ -100,13 +100,20 @@ The web application's internal OpenShift Service listens on port `8080`.
 
 ### 5.2 Backend Server (`o4-server`)
 
-The `o4-server` component provides backend functionality to SimpleChat.
+The `o4-server` component provides backend functionality to ChitChat.
 
 It is based on the existing O4-server code:
 
 https://github.com/anttijuu/O4-server
 
 The `o4-web` component's `server.js` communicates with the backend using TCP.
+
+The backend validates usernames during channel joins and chat nickname changes:
+
+- A username can contain at most 20 characters.
+- A username must be unique among active users across the server.
+- Username uniqueness is checked without regard to letter case i.e. User, user or usER are treated as equal.
+- A channel name can contain 1-15 characters.
 
 ### 5.3 AI Bot (`o4-ai-bot`)
 
@@ -143,7 +150,7 @@ The welcome bot communicates with `o4-server` through the internal OpenShift net
 
 ## 6. Communication Architecture
 
-![simpleChat architecture](arch.png)
+![ChitChat architecture](arch.png)
 
 ## 7. Developer Access and Port Forwarding
 
@@ -205,9 +212,9 @@ oc get secrets
 
 ## 9. Architecture Summary
 
-SimpleChat follows a multi-component architecture:
+ChitChat follows a multi-component architecture:
 
-1. Users access simpleChat through a web browser.
+1. Users access ChitChat through a web browser.
 2. The browser communicates with `o4-web` using HTTPS in production.
 3. The `server.js` component inside `o4-web` communicates with `o4-server` using TCP on port 10000.
 4. The AI bot communicates with `o4-server` using TCP on port 10000.
@@ -218,7 +225,7 @@ SimpleChat follows a multi-component architecture:
 
 ## 10. Route Configuration
 
-The simpleChat web application (`o4-web`) is publicly accessible through an OpenShift Route.
+The ChitChat web application (`o4-web`) is publicly accessible through an OpenShift Route.
 
 The Route forwards incoming browser requests to the `o4-web` Service on port `8080`.
 
@@ -242,7 +249,7 @@ https://o4-web-sdx-assignment-juhanaku.2.rahtiapp.fi
 
 ---
 
-**Application name:** SimpleChat  
+**Application name:** ChitChat  
 **Backend code:** [O4-server GitHub repository](https://github.com/anttijuu/O4-server)  
 **Platform:** CSC Rahti / Red Hat OpenShift  
 **Architecture:** Multi-component containerized application  
@@ -278,6 +285,7 @@ Message types are the following:
 | 2  | Join channel message  |
 | 3  | Change topic message  |
 | 4  | List channels message |
+| 5  | List users message    | ADDED FUNCTIONALITY
 
 Java Message classes in `oy.tol.chat` package implement these message types. These classes can be used both in server
 side and in client side.
@@ -395,9 +403,8 @@ Here telemakos is sending a private message to athene. They need not to be on a 
 Private message is relayed only to the chat user connected to the server using the provided nick / user name. It is
 *not* relayed to other participants in any channel.
 
-> Note that the server cannot relay private messages to a user unless the user has joined to any channel in the server. 
-> Note also that the server does not implement any means to make sure user nicks are unique. Private message is 
-> then relayed to the first nick found. If no user with that nick is found, the message is lost.
+> Note that the server cannot relay private messages to a user unless the user has joined to any channel in the server.
+> If no active user with the provided nick is found, the message is lost.
 
 ### Join channel message
 
@@ -423,8 +430,8 @@ always created when the server starts, and are never closed.
 }
 ```
 
-Users should keep the channel names short since displaying long channel names is inconvenient. Currently the server does
-not limit channel nor nick (user) name lengths.
+A channel name must contain 1-15 characters. If validation fails, the server sends an error message and does not join
+or create the requested channel.
 
 When a user leaves or joins a channel, a message is sent about this to other users in the channel. 
 
@@ -481,6 +488,35 @@ list of channels as a JSON string array:
 The numbers with each channel indicate the number of users currently on that channel.
 
 Clients may use this list to show the user a possibility to change between channels.
+
+### List users message ADDED FUNCTIONALITY
+
+A client can request the list of active users. The server replies with the same message type and an array containing
+the currently active usernames.
+
+The request sent by the client:
+
+```JSON
+{
+  "type": 5
+}
+```
+
+The response sent by the server:
+
+```JSON
+{
+  "type": 5,
+  "users": [
+    "Matti",
+    "Pena"
+  ]
+}
+```
+
+Usernames are case-insensitively unique. A username is added to the active user list after successful validation and
+is removed when the corresponding client session closes.
+Can be used to show active users on the server. 
 
 ## Bot channel
 

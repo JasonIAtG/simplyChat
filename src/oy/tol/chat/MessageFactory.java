@@ -52,6 +52,18 @@ public class MessageFactory {
 				break;
 			}
 
+			case Message.LIST_USERS: {
+				message = new ListUsersMessage();
+				if (jsonObject.has("users")) {
+					JSONArray users = jsonObject.getJSONArray("users");
+					for (int index = 0; index < users.length(); index++) {
+						String user = users.getString(index);
+						((ListUsersMessage)message).addUser(user);
+					}
+				}
+				break;
+			}
+
 			case Message.CHANGE_TOPIC: {
 				String topic = jsonObject.getString("topic");
 				message = new ChangeTopicMessage(topic);
