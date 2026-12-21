@@ -405,6 +405,11 @@ Private message is relayed only to the chat user connected to the server using t
 
 > Note that the server cannot relay private messages to a user unless the user has joined to any channel in the server.
 > If no active user with the provided nick is found, the message is lost.
+>
+> Private messages are only relayed immediately and are not stored in server memory.
+
+Public channel messages are retained temporarily in the server's memory. A channel's stored messages expire and are
+automatically removed after 20 minutes. Expired messages are not replayed when a client joins or rejoins the channel.
 
 ### Join channel message
 

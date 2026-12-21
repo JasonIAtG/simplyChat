@@ -5,6 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import oy.tol.chat.ChatMessage;
 
@@ -13,6 +16,7 @@ public class ChatChannels {
 	private 	Map<String, Channel> channels;
 	private List<ChatServerSession> clientsInVoidChannel;
 	private final Map<String, ChatServerSession> activeUsers;
+	private final ScheduledExecutorService messageCleaner; // Executor for cleaning up expired messages from channels
 
 	private static ChatChannels instance = null;
 	
@@ -27,6 +31,12 @@ public class ChatChannels {
 		channels = new HashMap<>();
 		clientsInVoidChannel = new ArrayList<>();
 		activeUsers = new HashMap<>();
+		messageCleaner = Executors.newSingleThreadScheduledExecutor();
+		messageCleaner.scheduleAtFixedRate(   //starts the cleanup task to remove expired messages from channels every minute
+			this::removeExpiredChannelMessages,
+			1,
+			1,
+			TimeUnit.MINUTES);
 		Channel main = new Channel("main", true);
 		main.setTopic("Everything under the sun and moon");
 		channels.put(main.getName(), main);
@@ -46,11 +56,13 @@ public class ChatChannels {
 		if (null != channel) {
 			channel.add(newSession);
 			newSession.setChannel(channel);
+			channel.replayChatHistory(newSession);
 		} else {
 			Channel newChannel = new Channel(toChannel);
 			newChannel.add(newSession);
 			newSession.setChannel(newChannel);
 			channels.put(toChannel, newChannel);
+			newChannel.replayChatHistory(newSession);
 		}
 		System.out.println(this);
 	}
@@ -192,12 +204,19 @@ public class ChatChannels {
 		});
 	}
 
+	private synchronized void removeExpiredChannelMessages() {
+		for (Channel channel : channels.values()) {
+			channel.removeExpiredMessages();
+		}
+	}
+
 	public synchronized void closeAll(String message) {
 		channels.forEach( (name, channel) -> {
 			channel.closeAllSessions(message);
 		});
 		clientsInVoidChannel.clear();
 		activeUsers.clear();
+		messageCleaner.shutdownNow();
 	}
 
 	@Override 

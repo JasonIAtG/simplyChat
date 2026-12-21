@@ -2,6 +2,7 @@ package oy.tol.chatserver;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Instant;
 
 import oy.tol.chat.ChangeTopicMessage;
 import oy.tol.chat.ErrorMessage;
@@ -13,6 +14,18 @@ public class Channel {
 	private String topic = "";
 	private List<ChatServerSession> sessions;
 	private boolean isPermanent = false;
+	private final List<TimedChatMessage> chatHistory = new ArrayList<>();
+	private static final long HISTORY_DURATION_SECONDS = 20 * 60;
+
+	private static class TimedChatMessage {
+		private final ChatMessage message;
+		private final Instant storedAt;
+
+		private TimedChatMessage(ChatMessage message) {
+			this.message = message;
+			this.storedAt = Instant.now();
+		}
+	}
 
 	public Channel(String name) {
 		this.name = name;
@@ -79,8 +92,24 @@ public class Channel {
 		return sessions.size();
 	}
 
+	public synchronized void removeExpiredMessages() {
+		Instant expiration = Instant.now().minusSeconds(HISTORY_DURATION_SECONDS);
+		chatHistory.removeIf(item -> item.storedAt.isBefore(expiration));
+	}
+
+	public synchronized void replayChatHistory(ChatServerSession session) {
+		removeExpiredMessages();
+		for (TimedChatMessage item : chatHistory) {
+			session.write(item.message);
+		}
+	}
+
 	public synchronized void relayMessage(ChatServerSession fromSession, Message message) {
 		System.out.println("Relaying msg to " + sessions.size() + " clients");
+		if (message instanceof ChatMessage) {
+			removeExpiredMessages();
+			chatHistory.add(new TimedChatMessage((ChatMessage) message));
+		}
 		sessions.forEach( session -> {
 			if (session != fromSession) {
 				session.write(message);
