@@ -1,5 +1,9 @@
 # ChitChat – System Overview
 
+# **IMPORTANT**
+The current GUI version is not yet optimized for mobile. It is almost unusable if accessed on mobilephones, especially using vertical mode. Mobile optimization is the next step in development.
+---
+
 Project description (Sytem Overview) can be found below. The source code files I have created for this project are located inside the `O4-web` directory, including AI-Bot, Welcome-Bot and o4-web files. Below is the overview of the whle project. 
 
 The first version of the new web interface is now available. I designed the interface myself, without AI assistance, to reflect my own design preferences and ideas.
