@@ -2,11 +2,9 @@
 
 Project description (Sytem Overview) can be found below. The source code files I have created for this project are located inside the `O4-web` directory, including AI-Bot, Welcome-Bot and o4-web files. Below is the overview of the whle project. 
 
-I’m currently working on developing a new web interface that will replace the existing one. I have designed the new interface entirely by myself, without any AI assistance. My main goal is to make the interface look and feel exactly the way I envision it, reflecting my own design preferences and ideas.
+The first version of the new web interface is now available. I designed the interface myself, without AI assistance, to reflect my own design preferences and ideas.
 
-The current placeholder version can be accessed here: [https://o4-web-sdx-assignment-juhanaku.2.rahtiapp.fi/](https://o4-web-sdx-assignment-juhanaku.2.rahtiapp.fi/).
-
-**The full description of the chat's purpose and functionality will be added once the new web interface is completed and ready.**
+You can access it here: [https://o4-web-sdx-assignment-juhanaku.2.rahtiapp.fi/](https://o4-web-sdx-assignment-juhanaku.2.rahtiapp.fi/).
 
 ## 1. Overview
 
