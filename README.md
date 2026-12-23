@@ -94,6 +94,16 @@ Its responsibilities include:
 - Communicating with the backend server.
 - Connecting the web interface to backend functionality.
 
+Chat messages support Markdown, including headings, emphasis, lists, links, tables and code
+blocks. Raw HTML is displayed as text, and Markdown images are shown as their alt text
+without loading remote images. Press Enter to send a message or Shift+Enter to insert a
+line break. This is a normal functionality accross all chats so it was implemented here also.
+
+Theme colors are defined in `o4-web/public/styles.css`: `:root` contains the dark theme and
+`body.light-theme` contains the light theme. The light theme's `--palette-*` variables hold
+the design colors, while component variables control individual backgrounds, text, status
+indicators, scrollbars and button icons.
+
 The browser communicates with the web application using HTTPS in production, assuming the OpenShift Route is configured with TLS.
 
 The web application's internal OpenShift Service listens on port `8080`.
@@ -108,9 +118,9 @@ https://github.com/anttijuu/O4-server
 
 The `o4-web` component's `server.js` communicates with the backend using TCP.
 
-The WebSocket-to-TCP bridge is a protocol-transparent relay. It forwards all supported
-O4 client protocol messages (`1`, `2`, `3`, `4`, and `5`) without interpreting or rewriting
-the JSON. Responses from the TCP server are forwarded to the WebSocket unchanged.
+The WebSocket-to-TCP bridge forwards supported O4 client protocol messages (`1`, `2`, `3`,
+`4`, and `5`) as newline-delimited JSON without changing their fields. It parses and
+reserializes client messages and forwards TCP responses to the WebSocket unchanged.
 
 Supported O4 response types include:
 
@@ -126,12 +136,31 @@ The bridge uses additional WebSocket-specific messages with the browser interfac
 messages are needed to initialize the connection and manage browser-side state. They include
 `init`, `switch`, `channelChanged` and `channels`.
 
+The bridge keeps the same TCP connection when switching channels. It sends `channelChanged` only
+after the backend confirms the join, and requests an updated channel list after each successful
+join. Join errors are forwarded to the browser instead of reporting a successful connection.
+
 The backend validates usernames during channel joins and chat nickname changes:
 
-- A username can contain at most 20 characters.
+- A username must contain 1-20 characters.
 - A username must be unique among active users across the server.
 - Username uniqueness is checked without regard to letter case i.e. User, user or usER are treated as equal.
 - A channel name can contain 1-15 characters.
+
+Additional backend functionality includes:
+
+- **Active users:** Message type `5` returns the active users across all channels, sorted
+  alphabetically without regard to letter case.
+- **Temporary message history:** Public channel messages are stored in memory and remain
+  eligible for replay for 20 minutes. The server checks for expired messages every minute
+  and before replaying history. Private messages are not stored. A non-permanent
+  channel and its history are removed when its last user leaves; restarting the server also
+  clears the in-memory history. Expiration does not remove messages already displayed in a browser.
+- **Timestamps:** Server-generated chat messages use UTC, and message timestamps are sent as
+  Unix epoch milliseconds so clients can display them in the user's local time.
+- **Bot channel:** The `botchannel` setting selects both the channel name and its message file
+  in the server's working directory. For example, `odysseuKirjaBot` uses
+  `odysseuKirjaBot.txt`. The bot channel is created only if the matching file exists.
 
 ### 5.3 AI Bot (`o4-ai-bot`)
 

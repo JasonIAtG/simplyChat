@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "express": "^5.3.0",
+    "markdown-it": "14.3.4",
     "ws": "^8.23.2"
   }
 }

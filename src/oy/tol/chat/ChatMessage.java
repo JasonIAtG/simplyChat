@@ -46,7 +46,7 @@ public class ChatMessage extends Message {
         super(Message.CHAT_MESSAGE);
         this.nick = nick;
         setMessage(message);
-        sent = LocalDateTime.now();
+        sent = LocalDateTime.now(ZoneOffset.UTC); //Changed this to use UTC time explicitly
     }
 
     public UUID id() {

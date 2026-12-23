@@ -1,0 +1,1387 @@
+        /* Sizes are based on the original design dimensions and converted to percentages. */
+        /*------------------------------------------------*/
+        /*dark color theme colors */
+        :root {
+            /* Layout dimensions */
+            --page-left-gap: 2.08vw;
+            --page-right-gap: 2.08vw;
+            --page-bottom-gap: 2.92vh;
+            --page-top-gap: 5.86vh;
+            --element-gap: 2.08vw;
+            --title-height: 2.92vh;
+            --title-gap: 1vh;
+            --channel-scroll-gap: 1vw;
+
+            /* Logo dimensions */
+            --logo-width: 27.08vw;
+            --logo-height: 32.2vh;
+
+            /* Channel sidebar dimensions */
+            --channels-width: 22.91vw;
+            --channels-height: 61.5vh;
+            --channels-title-width: 14.58vw;
+
+            /* Chat area dimensions */
+            --chat-width: 70.83vw;
+            --chat-height: 90.82vh;
+            --chat-input-width: 66.66vw;
+            --chat-input-height: 11.71vh;
+
+            /* Button dimensions */
+            --send-button-size: clamp(52px, 8vh, 88px);
+            --private-message-size: clamp(60px, 6vh, 90px);
+            --action-button-width: 8.33vw;
+            --action-button-height: 4.39vh;
+
+            --palette-background: #0f1117; 
+            --palette-surface: #1a1d27;     
+            --palette-slate: #333a4d;       
+            --palette-blue: #2563eb;        
+            --palette-lime: #668a2a;        
+            --palette-white: #f1f5f9;       
+            --palette-light-grey: #a3aec2;  
+            --palette-black: #08090d;       
+            --palette-red: #ef4444;         
+            --palette-connected: #34d399;   
+            --palette-green: #5fa97a;       
+
+            --background: var(--palette-background);
+            --surface: var(--palette-surface);
+            --text: var(--palette-white);
+            --border: var(--palette-slate);
+            --input-background: var(--palette-white);
+            --input-text: var(--palette-surface);
+            --channel-button-background: var(--palette-slate);
+            --channel-button-active: var(--palette-blue);
+            --channel-background: var(--palette-lime);
+            --header-background: var(--palette-surface);
+            --header-text: var(--palette-white);
+            --status-text: var(--palette-light-grey);
+            --message-background: var(--palette-light-grey);
+            --message-mine-background: var(--palette-blue);
+            --form-border: var(--palette-light-grey);
+            --button-background: var(--palette-blue);
+            --button-hover-background: color-mix(in srgb, var(--palette-blue) 80%, var(--palette-black));
+            --button-text: var(--palette-white);
+            --private-button-background: var(--palette-light-grey);
+            --private-message-background: var(--palette-red);
+            --private-recipient-tag-background: var(--palette-light-grey);
+            --shadow: color-mix(in srgb, var(--palette-black) 20%, transparent);
+            --control-shadow: 0 4px 20px color-mix(in srgb, var(--palette-white) 20%, transparent);
+            --transparent: transparent;
+            --chat-background: var(--palette-surface);
+            --sidebar-background: var(--palette-surface);
+            --sidebar-title-background: var(--palette-surface);
+            --channel-item-background: var(--palette-surface);
+            --user-list-background: var(--palette-surface);
+            --reply-preview-background: var(--palette-surface);
+            --reply-reference-background: color-mix(in srgb, var(--palette-black) 20%, transparent);
+            --code-background: color-mix(in srgb, var(--palette-black) 20%, transparent);
+            --dialog-background: var(--palette-surface);
+            --dialog-backdrop: color-mix(in srgb, var(--palette-black) 20%, transparent);
+            --scrollbar-track-background: var(--palette-background);
+            --scrollbar-thumb-background: var(--palette-slate);
+            --message-input-scrollbar-track: var(--palette-white);
+            --message-hover-background: color-mix(in srgb, var(--palette-blue) 80%, var(--palette-black));
+            --private-message-text: var(--palette-white);
+            --private-recipient-text: var(--palette-red);
+            --private-prefix-text: var(--palette-red);
+            --connected-indicator: var(--palette-connected);
+            --disconnected-indicator: var(--palette-red);
+            --username-taken-text: var(--palette-red);
+            --reply-close-hover-text: var(--palette-white);
+            --send-icon-color: var(--palette-green);
+            --send-private-icon-color: var(--palette-red);
+            --send-icon-text: var(--palette-black);
+            --private-icon-color: var(--palette-black);
+        }
+
+        /* Light color theme colors */
+        body.light-theme {
+            --palette-grey: #f1f2e8;
+            --palette-dark-green: #40513b;
+            --palette-green: #609966;
+            --palette-light-green: #9dc08b;
+            --palette-beige: #edf1d6;
+            --palette-black: #000000;
+            --palette-white: #ffffff;
+            --palette-red: #e40000;
+            --palette-connected: #15ff00;
+            --palette-dark-beige: #c9cfab;
+            --palette-light-grey: #f4f6eb;
+
+            --background: var(--palette-white);
+            --surface: var(--palette-beige);
+            --text: var(--palette-black);
+            --border: var(--palette-dark-beige);
+            --input-background: var(--palette-white);
+            --input-text: var(--palette-black);
+            --channel-button-background: var(--palette-dark-beige);
+            --channel-button-active: var(--palette-light-green);
+            --channel-background: var(--palette-light-green);
+            --header-background: var(--palette-dark-green);
+            --header-text: var(--palette-white);
+            --status-text: var(--palette-black);
+            --message-background: var(--palette-beige);
+            --message-mine-background: color-mix(in srgb, var(--palette-dark-green) 30%, var(--palette-beige));
+            --form-border: var(--palette-dark-beige);
+            --button-background: var(--palette-green);
+            --button-hover-background: var(--palette-dark-green);
+            --button-text: var(--palette-black);
+            --private-button-background: color-mix(in srgb, var(--palette-green) 50%, var(--palette-white));
+            --private-message-background: color-mix(in srgb, var(--palette-red) 30%, var(--palette-beige));
+            --private-recipient-tag-background: transparent;
+            --shadow: #00000033;
+            --control-shadow: 0 8px 20px #00000033;
+            --transparent: transparent;
+            --chat-background: var(--palette-beige);
+            --sidebar-background: var(--palette-beige);
+            --sidebar-title-background: var(--palette-beige);
+            --channel-item-background: var(--palette-beige);
+            --user-list-background: var(--palette-light-grey);
+            --reply-preview-background: var(--palette-grey);
+            --reply-reference-background: var(--palette-grey);
+            --code-background: var(--palette-dark-beige);
+            --dialog-background: var(--palette-grey);
+            --dialog-backdrop: #00000033;
+            --scrollbar-track-background: var(--palette-beige);
+            --scrollbar-thumb-background: var(--palette-dark-green);
+            --message-input-scrollbar-track: var(--palette-white);
+            --message-hover-background: var(--palette-dark-beige);
+            --private-message-text: var(--palette-black);
+            --private-recipient-text: var(--palette-red);
+            --private-prefix-text: var(--palette-red);
+            --connected-indicator: var(--palette-connected);
+            --disconnected-indicator: var(--palette-red);
+            --username-taken-text: var(--palette-red);
+            --reply-close-hover-text: var(--palette-black);
+            --send-icon-color: var(--palette-green);
+            --send-private-icon-color: var(--palette-red);
+            --send-icon-text: var(--palette-black);
+            --private-icon-color: var(--palette-black);
+        }
+
+        /* Page body and global viewport behavior */
+        body {
+            margin: 0;
+            background-color: var(--background);
+            font-family: 'Inter', sans-serif;
+            font-size: 25px;
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Inter font inherited by the page and its elements */
+        body,
+        body * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Main application grid layout */
+        /* Main application grid layout */
+        .app-layout {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            grid-template-columns:
+                var(--page-left-gap)
+                var(--channels-width)
+                var(--element-gap)
+                var(--chat-width)
+                var(--page-right-gap);
+            grid-template-rows: var(--logo-height) 1fr;
+            column-gap: 0;
+            overflow: hidden;
+        }
+
+        /* Main brand logo area */
+        .brand-logo {
+            grid-column: 1 / 3;
+            grid-row: 1;
+            justify-self: start;
+            align-self: start;
+            width: var(--logo-width);
+            height: var(--logo-height);
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            z-index: 10;
+        }
+
+        /* Brand logo image sizing */
+        .brand-logo img {
+            width: var(--logo-width);
+            height: var(--logo-height);
+            object-fit: contain;
+        }
+
+        /* Main chat area */
+        .chat {
+            grid-column: 4;
+            grid-row: 1 / 3;
+            justify-self: end;
+            align-self: end;
+            width: var(--chat-width);
+            height: var(--chat-height);
+            margin-bottom: var(--page-bottom-gap);
+            background: var(--chat-background);
+            border-radius: 0 5px 5px 5px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Current channel title and connection status put together in the header */
+        .channel-header {
+            grid-column: 4;
+            grid-row: 1;
+            justify-self: start;
+            align-self: start;
+            margin-top: calc(
+                100vh
+                - var(--page-bottom-gap)
+                - var(--chat-height)
+                - var(--title-height)
+            );
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .channel-title-box {
+            width: fit-content;
+            height: var(--title-height);
+            background: var(--channel-background);
+            border-radius: 5px 5px 0 0;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: clamp(14px, 1.6vh, 18px);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Connection status text */
+        #status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(10px, 1.2vh, 12px);
+            color: var(--status-text);
+            white-space: nowrap;
+        }
+
+        #status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            flex: none;
+            border-radius: 50%;
+            background: var(--disconnected-indicator);
+        }
+
+        #status.connected::before {
+            background: var(--connected-indicator);
+        }
+
+        /* Scrollable chat message area */
+        #messages {
+            flex: 1;
+            padding: 0;
+            margin-bottom: calc(2 * var(--title-height)) ;
+            overflow-y: auto;
+        }
+
+        /* Standard chat message box */
+        .message {
+            display: grid;
+            grid-template-columns: minmax(200px, 24%) minmax(0, 1fr);
+            align-items: start;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 4px 20px;
+            border: 0;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--text);
+            text-align: left;
+            max-width: none;
+            overflow-wrap: anywhere;
+            cursor: pointer;
+        }
+
+        /* Chat message sent by the current user */
+        .message.mine {
+            background: var(--message-mine-background);
+            margin-left: 0;
+        }
+
+        /* Private chat message background */
+        .message.private-message {
+            background: var(--private-message-background);
+            color: var(--private-message-text);
+        }
+
+        .message:hover {
+            background: var(--message-hover-background);
+            box-shadow: var(--control-shadow);
+        }
+
+        .message:focus-visible {
+            outline: 2px solid var(--channel-background);
+            outline-offset: -2px;
+        }
+
+        /* Chat message sender name */
+        .sender {
+            font-weight: 500;
+            font-size: clamp(12px, 2vh, 16px);
+            margin-bottom: 0;
+        }
+
+        .message-sender-column {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.75;
+            white-space: nowrap;
+        }
+
+        .private-recipient-tag {
+            color: var(--private-recipient-text);
+            background: var(--private-recipient-tag-background);
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: clamp(11px, 1.4vh, 13px);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Chat message text formatting */
+        .message-text {
+            min-width: 0;
+            font-size: clamp(16px, 2vh, 20px);
+            font-weight: 400;
+            overflow-wrap: anywhere;
+        }
+
+        .message-text > :first-child {
+            margin-top: 0;
+        }
+
+        .message-text > :last-child {
+            margin-bottom: 0;
+        }
+
+        .message-text p,
+        .message-text ul,
+        .message-text ol,
+        .message-text blockquote,
+        .message-text pre {
+            margin: 0 0 0.6em;
+        }
+
+        .message-text ul,
+        .message-text ol {
+            padding-left: 1.5em;
+        }
+
+        .message-text blockquote {
+            padding-left: 1em;
+            border-left: 3px solid var(--channel-background);
+        }
+
+        .message-text pre {
+            max-width: 100%;
+            overflow-x: auto;
+            padding: 8px;
+            border-radius: 5px;
+            background: var(--code-background);
+            white-space: pre;
+        }
+
+        .message-text code {
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .message-text a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        .message-text table {
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+        }
+
+        .message-text th,
+        .message-text td {
+            padding: 4px 8px;
+            border: 1px solid currentColor;
+        }
+
+        .message-reply {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: minmax(200px, 24%) minmax(0, 1fr);
+            align-items: center;
+            min-width: 0;
+            border-radius: 5px;
+            background: var(--reply-reference-background);
+            font-size: clamp(11px, 1.4vh, 14px);
+            opacity: 0.75;
+        }
+
+        .message-reply-header {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            min-width: 0;
+            padding-left: 24px;
+        }
+
+        .message-reply-header::before {
+            content: "↩";
+            transform: rotate(180deg);
+        }
+
+        .message-reply-sender,
+        .message-reply-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .message-reply-time {
+            flex: none;
+            font-size: 10px;
+        }
+
+        /* Reply preview opening above chat input when reply is selected */
+        .reply-preview {
+            position: absolute;
+            left: 0;
+            bottom: calc(100%);
+            width: 100%;
+            min-height: 44px;
+            box-sizing: border-box;
+            padding: 8px 70px;
+            border-radius: 5px 5px 5px 0px;
+            background: var(--reply-preview-background);
+            color: var(--text);
+            box-shadow: var(--control-shadow);
+            display: none;
+            z-index: 20;
+        }
+
+        .reply-preview.open {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: start;
+        }
+
+        .reply-preview.open::before {
+            content: "↩";
+            position: absolute;
+            left: 50px;
+            top: 50%;
+            transform: translateY(-50%) rotate(180deg);
+            font-size: 40px;
+            line-height: 18px;
+            color: var(--channel-background);
+        }
+
+        .reply-preview-text {
+            min-width: 0;
+            padding-left: 24px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .reply-preview-close {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text);
+            padding: 0;
+            opacity: 0.7;
+            transform: translateY(-50%);
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .reply-preview-close:hover {
+            background: var(--private-message-background);
+            color: var(--reply-close-hover-text);
+            opacity: 1;
+            box-shadow: none;
+        }
+
+        .reply-preview-close:focus-visible {
+            outline: 2px solid var(--channel-background);
+            outline-offset: 2px;
+            opacity: 1;
+            box-shadow: none;
+        }
+
+        /* Chat message form and input container */
+        #messageForm {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            width: var(--chat-input-width);
+            height: var(--chat-input-height);
+            min-height: 72px;
+            padding: 0;
+            border: 0;
+            margin: 0 auto var(--page-bottom-gap);
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* Username title above chat message input */
+        .username-title-box {
+            position: absolute;
+            left: 0;
+            bottom: calc(100%);
+            width: fit-content;
+            height: var(--title-height);
+            background: var(--channel-background);
+            border-radius: 5px 5px 0 0;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: clamp(14px, 1.6vh, 18px);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+
+
+        /* Multi-line chat message input with scrollbar if long message */
+        #messageInput {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            border-radius: 0 5px 5px 5px;
+            background: var(--input-background);
+            color: var(--input-text);
+            font-size: clamp(16px, 2vh, 20px);
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            padding: 2.34vh max(8.33vw, calc(var(--page-right-gap) + var(--send-button-size) * 1.1 + 8px)) 2.34vh 8.33vw;
+            resize: none;
+            overflow-y: auto;
+            overflow-x: hidden;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.25;
+        }
+
+        /* Scrollbar width */
+        /* MessageInput scrollbar width */
+        #messageInput::-webkit-scrollbar {
+            width: 0.7vw;
+        }
+
+        /* Scrollbar background */
+        /* MessageInput scrollbar track */
+        #messageInput::-webkit-scrollbar-track {
+            background: var(--message-input-scrollbar-track);
+        }
+
+        /* Scrollbar slider */
+        /* MessageInput scrollbar thumb */
+        #messageInput::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb-background);
+            border-radius: 50px;
+        }
+
+        /* Remove arrow buttons */
+        /* Remove messageInput scrollbar buttons */
+        #messageInput::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        /* Chat message placeholder text */
+        #messageInput::placeholder {
+            color: var(--input-text);
+            opacity: 0.5;
+        }
+
+        #messageInput:focus,
+        /* Chat message input focused state */
+        #messageInput:focus-visible {
+            outline: none;
+            border: 0;
+            box-shadow: var(--control-shadow);
+        }
+
+        /* Private recipient prefix and placeholder overlay */
+        .private-input-overlay {
+            position: absolute;
+            left: 8.33vw;
+            right: 8.33vw;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .private-input-overlay.hidden {
+            display: none;
+        }
+
+        .private-prefix {
+            color: var(--private-prefix-text);
+            font-size: clamp(16px, 2vh, 20px);
+            font-weight: 500;
+            white-space: pre;
+        }
+
+        .private-placeholder {
+            color: var(--input-text);
+            opacity: 0.5;
+            font-size: clamp(16px, 2vh, 20px);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Send message button */
+        #sendButton {
+            position: absolute;
+            right: var(--page-right-gap);
+            top: 50%;
+            transform: translateY(-50%);
+            width: var(--send-button-size);
+            height: var(--send-button-size);
+            min-width: var(--send-button-size);
+            min-height: var(--send-button-size);
+            padding: 0;
+            border: 0;
+            background: transparent;
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(-50%) scale(1);
+            transition:
+                transform 0.2s ease,
+                opacity 0.2s ease,
+                box-shadow 0.2s ease;
+            box-shadow: none;
+        }
+
+        #sendButton:disabled,
+        /* Send button disabled empty-message state */
+        #sendButton.empty-message {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        #sendButton:hover,
+        /* Send button focused state */
+        #sendButton:focus-visible {
+            transform: translateY(-50%) scale(1.2);
+            box-shadow: none;
+        }
+
+        #sendButton.empty-message:hover,
+        /* Empty send button focused state */
+        #sendButton.empty-message:focus-visible {
+            transform: translateY(-50%) scale(1);
+            box-shadow: none;
+        }
+
+        .send-icon {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background-color: var(--send-icon-color);
+            -webkit-mask: url("images/SendButton.svg") center / contain no-repeat;
+            mask: url("images/SendButton.svg") center / contain no-repeat;
+            pointer-events: none;
+        }
+
+        #sendButton.private-mode .send-icon {
+            background-color: var(--send-private-icon-color);
+        }
+
+        .send-label {
+            position: absolute;
+            left: 52%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--send-icon-text);
+            font-size: clamp(9px, calc(var(--send-button-size) * 0.16), 14px);
+            font-weight: 400;
+            pointer-events: none;
+        }
+
+        /* Private message user-list button */
+        #privateMessageButton {
+            position: absolute;
+            left: var(--page-left-gap);
+            top: 50%;
+            width: var(--private-message-size);
+            height: var(--private-message-size);
+            min-width: var(--private-message-size);
+            min-height: var(--private-message-size);
+            padding: 8px;
+            transform: translateY(-50%);
+            border: 0;
+            border-radius: 5px;
+            background: var(--private-button-background);
+            opacity: 1;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .private-icon {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background-color: var(--private-icon-color);
+            -webkit-mask: url("images/privateMessage.svg") center / contain no-repeat;
+            mask: url("images/privateMessage.svg") center / contain no-repeat;
+            pointer-events: none;
+        }
+
+        #privateMessageButton:hover,
+        #privateMessageButton:focus-visible,
+        /* Private message button open state */
+        #privateMessageButton.open {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: var(--control-shadow);
+            outline: none;
+        }
+
+        /* Active user list popup */
+        .user-list-popup {
+            position: absolute;
+            left: 0;
+            bottom: calc(100% );
+            width: min(280px, 35vw);
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 0;
+            border-radius: 5px;
+            background: var(--user-list-background);
+            box-shadow: var(--control-shadow);
+            display: none;
+            z-index: 100;
+        }
+
+        /* Scrollbar width */
+        /* Channel list scrollbar width */
+        .user-list-popup::-webkit-scrollbar {
+            width: 0.7vw;
+        }
+
+        /* Scrollbar backroundcolor */
+        /* Channel list scrollbar track */
+        .user-list-popup::-webkit-scrollbar-track {
+            background: var(--user-list-background);
+            margin-top: 30px;    /* track starts 20px below top */
+            margin-bottom: 10px; /* track ends 10px before bottom */
+        }
+
+        /* Scroll bar slider */
+        /* Channel list scrollbar thumb */
+        .user-list-popup::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb-background);
+            border-radius: 50px;
+        }
+
+        /* Remove the arrow buttons */
+        /* Remove channel list scrollbar buttons */
+        .user-list-popup::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        /* Open active user list popup */
+        .user-list-popup.open {
+            display: grid;
+            justify-items: stretch;
+            align-items: start;
+            gap: 4px;
+        }
+
+        /* User list search field */
+        .user-list-search {
+            width: calc(100% - 30px);
+            justify-self: start;
+            height: var(--title-height);
+            box-sizing: border-box;
+            margin: 10px 20px 0 20px;
+            padding: 0 7px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--input-background);
+            color: var(--input-text);
+            font-size: clamp(12px, 1.6vh, 14px);
+        }
+
+        .user-list-search:focus,
+        .user-list-search:focus-visible {
+            outline: none;
+            box-shadow: var(--control-shadow);
+        }
+
+        /* User list section title */
+        .user-list-section {
+            display: grid;
+            padding: 4px 12px 6px;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: underline;
+        }
+
+        /* Individual active user recipient button */
+        .user-list-button {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            min-height: 0;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--text);
+            text-align: left;
+            font-size: clamp(16px, 2.2vh, 22px);
+            font-weight: 500;
+            line-height: normal;
+        }
+
+        /* Global text input styling */
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 15px;
+            background: var(--input-background);
+            color: var(--input-text);
+        }
+
+        input:focus,
+        /* Global text input focused state */
+        input:focus-visible {
+            outline: none;
+            box-shadow: var(--control-shadow);
+        }
+
+        /* Global button base styling */
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            background: var(--button-background);
+            color: var(--button-text);
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Global button hover state */
+        button:hover {
+            background: var(--button-hover-background);
+            box-shadow: var(--control-shadow);
+        }
+
+        button:focus,
+        /* Global button keyboard focus state */
+        button:focus-visible {
+            outline: none;
+            box-shadow: var(--control-shadow);
+        }
+
+        /* Global disabled button state */
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        
+
+
+        /* Channel sidebar */
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+
+        /* Channel sidebar container */
+        .channel-sidebar {
+            grid-column: 2;
+            grid-row: 2;
+            justify-self: start;
+            align-self: end;
+            margin-bottom: var(--page-bottom-gap);
+            width: var(--channels-width);
+            height: var(--channels-height);
+            background: var(--sidebar-background);
+            border-radius: 0 5px 5px 5px;
+            display: grid;
+            grid-template-rows: var(--title-height) minmax(0, 1fr) auto;
+            overflow: hidden;
+        }
+
+        /* Channel sidebar title */
+        /* Channel sidebar title */
+        .channels-title {
+            grid-column: 2;
+            grid-row: 2;
+            justify-self: start;
+            align-self: end;
+            margin-bottom: calc(var(--page-bottom-gap) + var(--channels-height));
+            width: fit-content;
+            height: var(--title-height);
+            background: var(--sidebar-title-background);
+            border-radius: 5px 5px 0 0;
+            display: flex;
+            align-items: center;
+            padding: 0px 20px;
+            font-size: clamp(10px, 1.6vh, 14px);
+            font-weight: 500;
+            box-sizing: border-box;
+        }
+
+        /* Channel button list container */
+        #channels {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 10px;
+        }
+
+        /* Channel item and channel list button */
+       .channel-item,
+        .channel-button {
+           display: flex;
+           align-items: center;
+           justify-content: space-between;
+            width: 100%;
+            min-height: 0;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--channel-item-background);
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(16px, 2.2vh, 22px);
+            font-weight: 500;
+            line-height: normal;
+        }
+        /* Active channel item and list button */
+        .channel-item.active,
+        .channel-button.active {
+            background: var(--channel-background);
+            color: var(--text);
+            box-shadow: var(--control-shadow);
+        }
+
+        /* Channel item and list button hover state */
+        .channel-item:hover,
+        .channel-button:hover {
+            box-shadow: var(--control-shadow);
+        }
+
+        /* Channel name and active-user count */
+        .channel-name,
+        .channel-count {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .channel-count {
+            margin-left: auto;
+            padding-left: 10px;
+            font-size: clamp(10px, 1.2vh, 12px);
+            opacity: 0.75;
+        }
+
+        /* Active channels online label aligned with channel counts */
+        .channels-online {
+            justify-self: end;
+            text-align: left;
+            padding-right: 40px;
+            padding-top: 5px;
+            font-size: clamp(12px, 1.2vh, 14px);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            color: var(--text);
+            z-index: 20;
+        }
+
+        /* Scrollable channel list area */
+        #channelList {
+            grid-row: 2;
+            min-height: 0;
+            margin-right: var(--channel-scroll-gap);
+            padding: 0px 10px;
+            background: var(--transparent);
+            border-bottom: none;
+            overflow-y: auto;
+        }
+
+        /* Channel list and message scrollbar */
+        #messages::-webkit-scrollbar,
+        #channelList::-webkit-scrollbar {
+            width: 0.7vw;
+        }
+
+        #messages::-webkit-scrollbar-track,
+        #channelList::-webkit-scrollbar-track {
+            background: var(--scrollbar-track-background);
+        }
+
+        #messages::-webkit-scrollbar-thumb,
+        #channelList::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb-background);
+            border-radius: 50px;
+        }
+
+        #messages::-webkit-scrollbar-button,
+        #channelList::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        /* Channel creation controls container */
+        .channel-controls {
+            grid-row: 3;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: max(var(--title-gap), 15px);
+            padding: 0 0 var(--page-bottom-gap);
+            pointer-events: none;
+        }
+
+        .channel-field {
+            position: relative;
+            justify-self: center;
+            width: calc(100% - (2 * var(--page-left-gap)));
+        }
+
+        /* New channel name input */
+        .channel-controls input {
+            display: block;
+            width: 100%;
+            height: var(--title-height);
+            box-sizing: border-box;
+            margin: 0;
+            flex: none;
+            opacity: 1;
+            pointer-events: auto;
+
+            background: var(--input-background);
+            color: var(--input-text);
+
+            font-size: clamp(14px, 1.2vh, 16px);
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            border: 0;
+            border-radius: 5px;
+        }
+
+        /* New channel name placeholder */
+        .channel-controls input::placeholder {
+            color: var(--input-text);
+            opacity: 0.5;
+        }
+
+        /* Channel controls button */
+        /* Channel switch button */
+        .channel-controls button {
+            position: relative;
+            justify-self: center;
+            width: var(--action-button-width);
+            height: var(--action-button-height);
+            margin: 0;
+            flex: none;
+            opacity: 0.5;
+            pointer-events: auto;
+            cursor: not-allowed;
+            transition: opacity 0.2s ease;
+        }
+
+        .channel-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .channel-controls button:not(:disabled) {
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        /* Channel sidebar END */
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+
+        /* Theme change button in the upper right corner */
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+        /* Theme switcher container */
+        .theme-control {
+            position: fixed;
+            top: 1.56vh;
+            right: 1.11vw;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Theme switcher label */
+        .theme-label {
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(8px, 2.15vh, 12px);
+            font-weight: 500;
+        }
+
+        /* Theme switch toggle */
+        .theme-toggle {
+            width: 25px;
+            height: 13px;
+            padding: 1px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+
+            border: none;
+            border-radius: 25px;
+            background: var(--channel-button-background);
+
+            cursor: pointer;
+            transition: background-color 0.8s ease;
+
+            font-size: 0;
+        }
+
+        .theme-toggle:hover,
+        /* Theme toggle keyboard focus state */
+        .theme-toggle:focus-visible {
+            box-shadow: var(--control-shadow);
+        }
+
+        /* Sliding circle */
+        /* Theme toggle sliding circle */
+        .theme-toggle::before {
+            content: "";
+            display: block;
+            position: relative;
+            left: 0;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--header-text);
+            transform: translateX(0);
+            transition: transform 0.8s ease;
+        }
+
+        /* Light-theme toggle background */
+        body.light-theme .theme-toggle {
+            background: var(--button-background);
+        }
+
+        /* Light-theme toggle sliding-circle position */
+        body.light-theme .theme-toggle::before {
+            transform: translateX(13px);
+        }
+
+        /* Theme change button in the upper right corner END */
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+
+        /* Login screen */
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+
+
+        /* Full-page login screen */
+        .login-screen {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-content: center;
+            justify-items: center;
+            gap: 20px;
+            padding: 25px;
+            background-color: var(--background);
+            z-index: 100;
+        }
+
+        /* Login-screen brand logo */
+       .app-logo {
+            position: absolute;
+            top: 0vh;
+            left: 50%;
+            transform: translateX(-50%);
+           width: clamp(180px, var(--logo-width), 390px);
+            height: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Login-screen brand logo image */
+        .app-logo img {
+            width: 100%;
+            height: auto;
+        }
+
+        /* Login username input */
+        .login-screen input {
+            flex: none;
+            width: 100%;
+            height: var(--page-top-gap);
+
+            box-sizing: border-box;
+            padding: 0 15px;
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(16px, 2.15vh, 22px);
+            font-weight: 500;
+            border-radius: 5px;
+        }
+
+        /* Login username placeholder */
+        .login-screen input::placeholder {
+            opacity: 0.5;
+        }
+
+        /* Username input and character counter container */
+        .username-field {
+            position: relative;
+            width: var(--logo-width);
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Username input inside the counter wrapper */
+        .username-field input {
+            display: block;
+        }
+
+        /* Input character counters */
+        .character-counter {
+            position: absolute;
+            right: 10px;
+            bottom: -15px;
+            color: var(--text);
+            font-size: 10px;
+            line-height: 10px;
+            opacity: 0.5;
+        }
+
+        .character-counter.hidden-counter {
+            display: none;
+        }
+
+        /* Login join button */
+        .login-screen button {
+            flex: none;
+            width: var(--action-button-width);
+            height: var(--action-button-height);
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(14px, 2.15vh, 20px);
+            font-weight: 500;
+            padding: 0;
+            opacity: 0.5;
+            transition: opacity 0.2s ease;
+        }
+
+        /* Disabled login join button */
+        .login-screen button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Enabled login join button */
+        .login-screen button:not(:disabled) {
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        .login-error {
+            max-width: var(--logo-width);
+            font-size: clamp(14px, 1.8vh, 18px);
+            text-align: center;
+        }
+
+        .username-taken-dialog {
+            width: min(320px, 80vw);
+            box-sizing: border-box;
+            padding: 24px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--dialog-background);
+            color: var(--text);
+            box-shadow: var(--control-shadow);
+            text-align: center;
+            font-size: clamp(16px, 2vh, 20px);
+        }
+
+        .username-taken-dialog::backdrop {
+            background: var(--dialog-backdrop);
+            backdrop-filter: blur(3px);
+        }
+
+        .username-taken-dialog p {
+            margin: 0 0 16px;
+        }
+
+        .username-taken-name {
+            color: var(--username-taken-text);
+            overflow-wrap: anywhere;
+        }
+
+        .username-taken-dialog button {
+            padding: 8px 20px;
+            background: var(--channel-background);
+            color: var(--text);
+        }
+
+        
+        /*Login screen end*/
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+        /*------------------------------------------------*/
+
+        /* Hidden elements are never displayed */
+        [hidden] {
+            display: none !important;
+        }

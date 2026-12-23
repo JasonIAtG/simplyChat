@@ -2,6 +2,7 @@
 const express = require("express");
 const http = require("http");
 const net = require("net");
+const path = require("path");
 const WebSocket = require("ws");
 
 const app = express();
@@ -12,19 +13,28 @@ const PORT = process.env.PORT || 8080;
 const O4_HOST = process.env.O4_HOST || "localhost";
 const O4_PORT = Number(process.env.O4_PORT || 10000);
 
+app.get("/vendor/markdown-it.min.js", (req, res) => {
+    res.sendFile(path.join(__dirname, "node_modules", "markdown-it", "dist", "markdown-it.min.js"));
+});
 app.use(express.static("public"));
 
 wss.on("connection", (ws) => {
     let tcp = null;
     let initialized = false;
     let username = "";
-
-    
+    let pendingChannel = null;
 
     function connectToChannel(channel) {
-        if (tcp) {
-            tcp.destroy();
-            tcp = null;
+        pendingChannel = channel;
+        const join = JSON.stringify({
+            type: 2,
+            channel: channel,
+            nick: username
+        }) + "\n";
+
+        if (tcp && tcp.writable) {
+            tcp.write(join);
+            return;
         }
 
         let buffer = "";
@@ -37,23 +47,7 @@ wss.on("connection", (ws) => {
         tcp = connection;
 
         connection.on("connect", () => {
-            connection.write(JSON.stringify({
-                type: 2,
-                channel: channel,
-                nick: username
-            }) + "\n");
-
-            // Request the actual channel list from the O4 server.
-            connection.write(JSON.stringify({
-                type: 4
-            }) + "\n");
-
-            if (ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({
-                    type: "channelChanged",
-                    channel: channel
-                }));
-            }
+            connection.write(join);
         });
 
         connection.on("data", (data) => {
@@ -72,6 +66,19 @@ wss.on("connection", (ws) => {
                 } catch {
                     console.log("Invalid O4 response:", line);
                     continue;
+                }
+
+                if (response.type === 2 && response.channel === pendingChannel) {
+                    pendingChannel = null;
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({
+                            type: "channelChanged",
+                            channel: response.channel
+                        }));
+                    }
+                    connection.write(JSON.stringify({ type: 4 }) + "\n");
+                } else if (response.type === -1 && pendingChannel !== null) {
+                    pendingChannel = null;
                 }
 
                 if (response.type === 4) {
@@ -147,6 +154,14 @@ wss.on("connection", (ws) => {
         // Switch to another channel without closing the browser connection.
         if (message.type === "switch") {
             const channel = String(message.channel || "").trim();
+
+            if (pendingChannel !== null) {
+                ws.send(JSON.stringify({
+                    type: -1,
+                    message: "A channel change is already in progress."
+                }));
+                return;
+            }
 
             if (channel.length < 1 || channel.length > 15) {
                 ws.send(JSON.stringify({
