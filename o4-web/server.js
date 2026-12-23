@@ -23,6 +23,26 @@ wss.on("connection", (ws) => {
     let initialized = false;
     let username = "";
     let pendingChannel = null;
+    let channelRefreshTimer = null;
+
+    // Helper functions for managing channel refresh and TCP connection
+    // Now the channellist refreshes automatically every 5 seconds
+
+    function stopChannelRefresh() {
+        if (channelRefreshTimer) {
+            clearInterval(channelRefreshTimer);
+            channelRefreshTimer = null;
+        }
+    }
+
+    function startChannelRefresh(connection) {
+        stopChannelRefresh();
+        channelRefreshTimer = setInterval(() => {
+            if (connection.writable) {
+                connection.write(JSON.stringify({ type: 4 }) + "\n");
+            }
+        }, 5000);
+    }
 
     function connectToChannel(channel) {
         pendingChannel = channel;
@@ -48,6 +68,7 @@ wss.on("connection", (ws) => {
 
         connection.on("connect", () => {
             connection.write(join);
+            startChannelRefresh(connection);
         });
 
         connection.on("data", (data) => {
@@ -188,6 +209,7 @@ wss.on("connection", (ws) => {
     });
 
     ws.on("close", () => {
+        stopChannelRefresh();
         if (tcp) tcp.destroy();
     });
 });
