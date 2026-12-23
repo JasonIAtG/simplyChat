@@ -25,13 +25,14 @@ let processing = Promise.resolve();
 
 const conversationHistory = [];
 
-const SYSTEM_PROMPT = `
+function systemPrompt(isPrivate) {
+    return `
 You are O4 Chat's AI assistant.
 You are friendly, helpful, and concise.
-You are chatting with users in the O4 Chat AIBot channel.
+${isPrivate ? "You are chatting privately with a user." : "You are chatting with users in the O4 Chat AIBot channel."}
 Answer questions clearly and naturally.
-Do not use markdown language, only use plain text.
 `;
+}
 
 function isSystemMessage(message) {
     const text = message.message || "";
@@ -43,15 +44,15 @@ function isSystemMessage(message) {
     );
 }
 
-async function askGroq(user, text) {
-    conversationHistory.push({
+async function askGroq(user, text, history, isPrivate) {
+    history.push({
         role: "user",
         content: `${user}: ${text}`
     });
 
     // Keep the conversation history reasonably small.
-    while (conversationHistory.length > 20) {
-        conversationHistory.shift();
+    while (history.length > 20) {
+        history.shift();
     }
 
     const response = await fetch(
@@ -65,8 +66,8 @@ async function askGroq(user, text) {
             body: JSON.stringify({
                 model: GROQ_MODEL,
                 messages: [
-                    { role: "system", content: SYSTEM_PROMPT },
-                    ...conversationHistory
+                    { role: "system", content: systemPrompt(isPrivate) },
+                    ...history
                 ],
                 temperature: 0.7,
                 max_tokens: 500
@@ -88,7 +89,7 @@ async function askGroq(user, text) {
         throw new Error("Groq returned an empty response.");
     }
 
-    conversationHistory.push({
+    history.push({
         role: "assistant",
         content: answer
     });
@@ -96,19 +97,25 @@ async function askGroq(user, text) {
     return answer;
 }
 
-function sendMessage(text) {
+function sendMessage(text, recipient = null) {
     if (!socket || socket.destroyed) {
         console.error("[AIBot] Cannot send: not connected.");
         return;
     }
 
-    socket.write(JSON.stringify({
+    const message = {
         type: 1,
         id: crypto.randomUUID(),
         message: text,
         user: BOT_NAME,
         sent: Date.now()
-    }) + "\n");
+    };
+
+    if (recipient) {
+        message.directMessageTo = recipient;
+    }
+
+    socket.write(JSON.stringify(message) + "\n");
 }
 
 async function handleMessage(message) {
@@ -116,23 +123,30 @@ async function handleMessage(message) {
 
     const user = message.user;
     const text = message.message;
+    const isPrivate = Boolean(message.directMessageTo);
 
     if (!user || !text) return;
     if (user === BOT_NAME) return;
-    if (isSystemMessage(message)) return;
+    if (isPrivate && message.directMessageTo !== BOT_NAME) return;
+    if (!isPrivate && isSystemMessage(message)) return;
 
-    console.log(`[AIBot] ${user}: ${text}`);
+    if (isPrivate) {
+        console.log(`[AIBot] Private message from ${user}.`);
+    } else {
+        console.log(`[AIBot] ${user}: ${text}`);
+    }
 
     try {
-        const answer = await askGroq(user, text);
+        const answer = await askGroq(user, text, isPrivate ? [] : conversationHistory, isPrivate);
 
         console.log("[AIBot] Sending AI response.");
 
-        sendMessage(answer);
+        sendMessage(answer, isPrivate ? user : null);
     } catch (error) {
         console.error("[AIBot] AI error:", error.message);
         sendMessage(
-            "Sorry, I couldn't generate a response right now. Please try again."
+            "Sorry, I couldn't generate a response right now. Please try again.",
+            isPrivate ? user : null
         );
     }
 }

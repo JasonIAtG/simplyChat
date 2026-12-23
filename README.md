@@ -164,6 +164,11 @@ Additional backend functionality includes:
 
 ### 5.3 AI Bot (`o4-ai-bot`)
 
+The AI bot replies publicly to messages in the `AIBot` channel and privately to messages
+addressed to `O4AIBot`, including messages sent from other channels. Private messages are sent
+to the Groq API to generate a response, but are not added to the shared public conversation
+history. Each private request is independent and does not retain previous private messages.
+
 The AI bot communicates with the backend server using the following configuration:
 
 ```text

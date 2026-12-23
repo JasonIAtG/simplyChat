@@ -580,6 +580,7 @@
             width: 100%;
             height: 100%;
             box-sizing: border-box;
+            border: 0;
             border-radius: 0 5px 5px 5px;
             background: var(--input-background);
             color: var(--input-text);
@@ -1275,7 +1276,12 @@
             font-family: 'Inter', sans-serif;
             font-size: clamp(16px, 2.15vh, 22px);
             font-weight: 500;
+            border: 0;
             border-radius: 5px;
+        }
+
+        body.light-theme .login-screen input {
+            background: var(--palette-grey);
         }
 
         /* Login username placeholder */
