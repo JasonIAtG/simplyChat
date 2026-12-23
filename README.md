@@ -85,21 +85,25 @@ The `o4-web` component contains `server.js`, which acts as the web application's
 
 It provides the ChitChat interface that users access through their web browsers.
 
-Its responsibilities include:
+The browser interface is divided into three files in `o4-web/public`:
 
-- Serving the ChitChat web application.
-- Handling HTTP requests from the user's browser.
-- Communicating with the backend server.
-- Connecting the web interface to backend functionality.
+- `index.html` defines the page structure.
+- `styles.css` defines the layout, colors and themes.
+- `chat.js` handles login, channels, messages and other interface interactions.
+
+The Node.js server serves these files and connects the browser to the backend through a
+WebSocket-to-TCP bridge. The interface supports channel switching, private messages, replies
+and timestamps displayed in the user's local time.
 
 Chat messages support Markdown, including headings, emphasis, lists, links, tables and code
 blocks. Raw HTML is displayed as text, and Markdown images are shown as their alt text
 without loading remote images. Press Enter to send a message or Shift+Enter to insert a
-line break. This is a normal functionality accross all chats so it was implemented here also.
+line break.
+Use **EXIT** next to the theme control to disconnect and return to the login screen.
 
 Theme colors are defined in `o4-web/public/styles.css`: `:root` contains the dark theme and
-`body.light-theme` contains the light theme. The light theme's `--palette-*` variables hold
-the design colors, while component variables control individual backgrounds, text, status
+`body.light-theme` contains the light theme. Each theme's `--palette-*` variables hold
+its colors, while component variables control individual backgrounds, text, status
 indicators, scrollbars and button icons.
 
 The browser communicates with the web application using HTTPS in production, assuming the OpenShift Route is configured with TLS.

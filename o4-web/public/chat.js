@@ -46,6 +46,7 @@
     const switchChannelButton = document.getElementById("switchChannel");
     const channelTitle = document.getElementById("channelTitle");
     const themeToggle = document.getElementById("themeToggle");
+    const exitButton = document.getElementById("exitButton");
 
     privateMessageButton.addEventListener("click", () => {
         const isOpen = privateMessageButton.classList.contains("open");
@@ -526,6 +527,45 @@
             }
         });
     }
+
+    exitButton.addEventListener("click", () => {
+        const connection = socket;
+        socket = null;
+        if (connection) {
+            connection.close();
+        }
+
+        username = undefined;
+        currentChannel = "main";
+        channelUsers = [];
+        loginPending = false;
+        switchingChannel = false;
+        usernameInput.value = "";
+        messageUsername.textContent = "";
+        newChannelInput.value = "";
+        messageInput.value = "";
+        channelTitle.textContent = currentChannel;
+        status.textContent = "Not connected";
+        status.classList.remove("connected");
+        messages.replaceChildren();
+        messagesById.clear();
+        pendingReplyPreviews.clear();
+        channelsContainer.replaceChildren();
+        closeUserList();
+        userListPopup.replaceChildren();
+        resetPrivateMessageMode();
+        replyPreviewText.textContent = "";
+        loginError.textContent = "";
+        loginError.hidden = true;
+        messages.hidden = true;
+        form.hidden = true;
+        exitButton.hidden = true;
+        login.hidden = false;
+        updateJoinButton();
+        updateSwitchChannelButton();
+        usernameInput.focus();
+    });
+
     /* Join button: validate username and connect to the WebSocket */
     joinButton.addEventListener("click", () => {
         username = usernameInput.value.trim();
@@ -586,6 +626,7 @@
                 currentChannel = data.channel;
                 loginPending = false;
                 login.hidden = true;
+                exitButton.hidden = false;
                 messages.hidden = false;
                 form.hidden = false;
 

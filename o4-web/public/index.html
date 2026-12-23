@@ -32,6 +32,7 @@ HTML structure for the chat application, including login screen, channel sidebar
 
 <!-- Theme control -->
 <div class="theme-control">
+    <button id="exitButton" class="exit-button" type="button" hidden>Leave chat</button>
     <span class="theme-label">Color theme</span>
     <button
         id="themeToggle"
@@ -79,8 +80,10 @@ HTML structure for the chat application, including login screen, channel sidebar
 <!-- Channel sidebar -->
 <div class="channels-title">CHANNELS</div>
 <aside id="channelSidebar" class="channel-sidebar">
-    <span class="channels-online">ONLINE</span>
     <div id="channelList">
+        <div class="channel-list-header">
+            <span class="channels-online">ONLINE</span>
+        </div>
         <div id="channels"></div>
     </div>
 

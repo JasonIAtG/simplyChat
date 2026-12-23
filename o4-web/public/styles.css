@@ -936,6 +936,8 @@
 
         /* Channel sidebar container */
         .channel-sidebar {
+            --channel-count-width: 32px;
+            --channel-item-padding: 12px;
             grid-column: 2;
             grid-row: 2;
             justify-self: start;
@@ -946,7 +948,7 @@
             background: var(--sidebar-background);
             border-radius: 0 5px 5px 5px;
             display: grid;
-            grid-template-rows: var(--title-height) minmax(0, 1fr) auto;
+            grid-template-rows: minmax(0, 1fr) auto;
             overflow: hidden;
         }
 
@@ -986,7 +988,7 @@
            justify-content: space-between;
             width: 100%;
             min-height: 0;
-            padding: 0 12px;
+            padding: 0 var(--channel-item-padding);
             border: 0;
             border-radius: 10px;
             background: var(--channel-item-background);
@@ -1014,36 +1016,48 @@
         }
 
         /* Channel name and active-user count */
-        .channel-name,
-        .channel-count {
-            display: inline-flex;
-            align-items: center;
+        .channel-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .channel-count {
+            flex: 0 0 var(--channel-count-width);
             margin-left: auto;
-            padding-left: 10px;
+            text-align: center;
             font-size: clamp(10px, 1.2vh, 12px);
             opacity: 0.75;
         }
 
-        /* Active channels online label aligned with channel counts */
+        .channel-list-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            height: var(--title-height);
+            padding-right: var(--channel-item-padding);
+            background: var(--sidebar-background);
+        }
+
         .channels-online {
-            justify-self: end;
-            text-align: left;
-            padding-right: 40px;
-            padding-top: 5px;
+            display: flex;
+            flex: 0 0 var(--channel-count-width);
+            min-width: 0;
+            justify-content: center;
             font-size: clamp(12px, 1.2vh, 14px);
             font-weight: 500;
             letter-spacing: 0.5px;
             white-space: nowrap;
             color: var(--text);
-            z-index: 20;
         }
 
         /* Scrollable channel list area */
         #channelList {
-            grid-row: 2;
+            grid-row: 1;
             min-height: 0;
             margin-right: var(--channel-scroll-gap);
             padding: 0px 10px;
@@ -1076,7 +1090,7 @@
 
         /* Channel creation controls container */
         .channel-controls {
-            grid-row: 3;
+            grid-row: 2;
             display: grid;
             grid-template-columns: 1fr;
             gap: max(var(--title-gap), 15px);
@@ -1162,6 +1176,20 @@
             gap: 10px;
         }
 
+        .exit-button {
+            padding: 5px 12px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--button-background);
+            color: var(--button-text);
+            font-size: clamp(10px, 1.8vh, 12px);
+        }
+
+        .exit-button:focus-visible {
+            outline: 2px solid var(--text);
+            outline-offset: 2px;
+        }
+
         /* Theme switcher label */
         .theme-label {
             color: var(--text);
@@ -1220,6 +1248,33 @@
         /* Light-theme toggle sliding-circle position */
         body.light-theme .theme-toggle::before {
             transform: translateX(13px);
+        }
+
+        @media (max-width: 768px) {
+            .channel-sidebar {
+                --channel-count-width: 24px;
+                --channel-item-padding: 4px;
+            }
+
+            #channelList {
+                padding-left: 4px;
+            }
+
+            .channel-button {
+                font-size: clamp(14px, 1.8vh, 18px);
+            }
+
+            .theme-control {
+                top: 0;
+            }
+
+            .channel-header {
+                margin-top: max(30px, calc(100vh - var(--page-bottom-gap) - var(--chat-height) - var(--title-height)));
+            }
+
+            .chat {
+                height: min(var(--chat-height), calc(100vh - var(--page-bottom-gap) - var(--title-height) - 30px));
+            }
         }
 
         /* Theme change button in the upper right corner END */
